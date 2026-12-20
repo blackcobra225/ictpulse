@@ -1620,6 +1620,32 @@ Object.assign(L.si,{
   gsRevision:"සංශෝධනය", gsOpenSettings:"සැකසුම් විවෘත කරන්න"
 });
 
+/* ============ loading strings ============ */
+Object.assign(L.en,{
+  loading:"Loading…", pleaseWait:"Please wait", signingIn:"Signing in…",
+  submitting:"Submitting…", saving:"Saving…", publishing:"Publishing…",
+  uploading:"Uploading…", connecting:"Connecting…",
+  testingConnection:"Testing connection…", syncingNow:"Syncing…",
+  working:"Working…", retry:"Retry", continueBtn:"Continue",
+  loadFailed:"Could not load. Check your connection and try again."
+});
+Object.assign(L.ta,{
+  loading:"ஏற்றுகிறது…", pleaseWait:"தயவுசெய்து காத்திருக்கவும்", signingIn:"உள்நுழைகிறது…",
+  submitting:"சமர்ப்பிக்கிறது…", saving:"சேமிக்கிறது…", publishing:"வெளியிடுகிறது…",
+  uploading:"பதிவேற்றுகிறது…", connecting:"இணைக்கிறது…",
+  testingConnection:"இணைப்பைச் சோதிக்கிறது…", syncingNow:"ஒத்திசைக்கிறது…",
+  working:"செயல்படுகிறது…", retry:"மீண்டும் முயற்சிக்கவும்", continueBtn:"தொடரவும்",
+  loadFailed:"ஏற்ற முடியவில்லை. உங்கள் இணைப்பைச் சரிபார்த்து மீண்டும் முயற்சிக்கவும்."
+});
+Object.assign(L.si,{
+  loading:"පූරණය වෙමින්…", pleaseWait:"කරුණාකර රැඳී සිටින්න", signingIn:"ඇතුළු වෙමින්…",
+  submitting:"ඉදිරිපත් කරමින්…", saving:"සුරකිමින්…", publishing:"ප්‍රකාශ කරමින්…",
+  uploading:"උඩුගත කරමින්…", connecting:"සම්බන්ධ වෙමින්…",
+  testingConnection:"සම්බන්ධතාව පරීක්ෂා කරමින්…", syncingNow:"සමමුහුර්ත වෙමින්…",
+  working:"ක්‍රියාත්මක වෙමින්…", retry:"නැවත උත්සාහ කරන්න", continueBtn:"ඉදිරියට යන්න",
+  loadFailed:"පූරණය කළ නොහැක. ඔබේ සම්බන්ධතාව පරීක්ෂා කර නැවත උත්සාහ කරන්න."
+});
+
 /* ============ storage (localStorage + in-memory fallback) ============ */
 var memStore = {};
 var store = {
@@ -2034,6 +2060,84 @@ function toast(msg){
   var r=document.getElementById("toastRoot");
   r.innerHTML='<div class="toast" role="status">'+esc(msg)+'</div>';
   clearTimeout(toast._h); toast._h=setTimeout(function(){ r.innerHTML=""; },3400);
+}
+/* ============ loading feedback: overlay, button spinner, sync pill ============ */
+var busyCount=0, busyStack=[], busySafety=null;
+var pillCount=0, pillKey="syncingNow";
+var bootRetryFn=null, bootContinueFn=null;
+function busyRootEl(id){
+  var r=document.getElementById(id);
+  if(!r){ r=document.createElement("div"); r.id=id; document.body.appendChild(r); }
+  return r;
+}
+function renderBusy(){
+  busyCount=busyStack.length;
+  if(!busyCount){ clearTimeout(busySafety); busyRootEl("busyRoot").innerHTML=""; return; }
+  busyRootEl("busyRoot").innerHTML=
+    '<div class="busy-overlay" role="status" aria-live="polite" aria-busy="true">'+
+    '<div class="busy-card"><span class="busy-spinner" aria-hidden="true"></span>'+
+    '<p class="busy-text">'+esc(t(busyStack[busyStack.length-1]))+'</p>'+
+    '<p class="busy-sub">'+esc(t("pleaseWait"))+'</p></div></div>';
+}
+function showBusy(key){
+  busyStack.push(key||"working");
+  renderBusy();
+  /* Safety: an overlay must never trap the user (network calls time out
+     at 30s, so 40s only fires if something unexpected went wrong). */
+  clearTimeout(busySafety);
+  busySafety=setTimeout(function(){ hideBusy(true); },40000);
+}
+function hideBusy(force){
+  if(force) busyStack=[]; else busyStack.pop();
+  renderBusy();
+}
+function showPill(key){
+  pillCount++; if(key) pillKey=key; updatePill();
+}
+function hidePill(){
+  pillCount=Math.max(0,pillCount-1); updatePill();
+}
+function updatePill(){
+  var r=busyRootEl("pillRoot");
+  /* Never distract during an exam/quiz; the final submit shows an overlay. */
+  var inExam=typeof ui!=="undefined"&&ui.session&&
+    (ui.view==="takeExam"||ui.view==="quizTake");
+  if(!pillCount||(inExam&&pillKey!=="uploading")){ r.innerHTML=""; return; }
+  r.innerHTML='<div class="sync-pill" role="status" aria-live="polite">'+
+    '<span class="btn-spinner" aria-hidden="true"></span><span>'+
+    esc(t(pillKey))+'</span></div>';
+}
+function setBtnBusy(btn,key){
+  if(!btn||btn.dataset&&btn.dataset.busy) return function(){};
+  var original=btn.innerHTML, wasDisabled=!!btn.disabled;
+  if(btn.dataset) btn.dataset.busy="1";
+  btn.disabled=true; btn.setAttribute("aria-busy","true");
+  btn.classList.add("is-busy");
+  btn.innerHTML='<span class="btn-spinner" aria-hidden="true"></span><span>'+
+    esc(t(key||"working"))+'</span>';
+  var done=false;
+  return function(){
+    if(done) return; done=true;
+    if(btn.dataset) delete btn.dataset.busy;
+    btn.disabled=wasDisabled; btn.removeAttribute("aria-busy");
+    btn.classList.remove("is-busy");
+    btn.innerHTML=original;
+  };
+}
+function bootHtml(errorMsg){
+  return '<div class="boot" role="status" aria-label="ICT Pulse"><div class="boot-in">'+
+    brandWordmark("")+
+    '<span class="boot-spinner" aria-hidden="true"></span>'+
+    '<p class="boot-title">'+esc(t("loading"))+'</p>'+
+    '<p class="boot-sub">'+esc(t("pleaseWait"))+'</p>'+
+    '<div class="boot-bar" aria-hidden="true"><span></span></div>'+
+    (errorMsg?'<p class="boot-err" role="alert">'+esc(errorMsg)+'</p>'+
+      '<div class="boot-actions">'+
+      '<button type="button" class="btn primary" data-action="bootRetry">'+
+        esc(t("retry"))+'</button>'+
+      '<button type="button" class="btn" data-action="bootContinue">'+
+        esc(t("continueBtn"))+'</button></div>':"")+
+    '</div></div>';
 }
 function downloadBlob(blob,name){
   var url=URL.createObjectURL(blob);
@@ -2662,10 +2766,11 @@ function go(view,extra){ ui.view=view; ui.formError="";
 function stopTimer(){ if(timerInt){ clearInterval(timerInt); timerInt=null; } }
 
 function render(){
+  ui.loginBusy=false;
   stopTimer(); stopMonitor();
   var app=document.getElementById("app");
   document.documentElement.lang=DB.lang;
-  if(!ui.session){ app.innerHTML=viewLogin(); return; }
+  if(!ui.session){ app.innerHTML=viewLogin(); updatePill(); return; }
   var body="";
   if(ui.session.role==="admin"){
     if(ui.view==="dashboard") body=viewAdminDashboard();
@@ -2718,6 +2823,7 @@ function render(){
     else body=viewStudentHome();
   }
   app.innerHTML=shellHtml(body);
+  updatePill();
   if(ui.view==="takeExam"&&ui.session.role==="student") startExamTimer();
   if(ui.view==="quizTake"&&ui.session.role==="student") startQuizTimer();
   if(ui.view==="monitor"&&ui.session.role==="admin") startMonitorRefresh();
@@ -2728,8 +2834,9 @@ function render(){
 function brandWordmark(cls){
   return '<span class="wordmark '+(cls||"")+'" role="img" aria-label="ICT Pulse">'+
     '<span class="wm-ict">ict</span><span class="wm-pulse">pulse</span>'+
-    '<svg class="wm-line" viewBox="0 0 64 24" aria-hidden="true">'+
-    '<path d="M2 12h16l5-8 7 16 5-8h27"/></svg></span>';
+    '<svg class="wm-line" width="58" height="20" viewBox="0 0 64 24" aria-hidden="true">'+
+    '<path d="M2 12h16l5-8 7 16 5-8h27" fill="none" stroke="#2563eb" stroke-width="3.4" '+
+    'stroke-linecap="round" stroke-linejoin="round"/></svg></span>';
 }
 function topBar(){
   var admin=ui.session.role==="admin";
@@ -2776,7 +2883,7 @@ function viewLogin(){
       '<input type="password" name="confirmPin" required value="'+esc(draft.confirmPin)+
       '" data-input="setupField" data-field="confirmPin" inputmode="numeric" autocomplete="new-password" aria-label="'+esc(t("confirmPin"))+'"></label>'+
       '</div><p class="hint" style="margin:-4px 0 14px">'+esc(t("setupPinRule"))+'</p>'+
-      '<button class="btn primary wfull" type="submit">'+esc(t("completeSetup"))+'</button></form>';
+      '<button class="btn primary wfull login-submit" type="submit">'+esc(t("completeSetup"))+'</button></form>';
   }else if(tab==="register"){
     heading=t("registerTitle"); sub=platformName()+" · "+t("registerSub");
     form='<form data-form="registerForm">'+
@@ -2802,16 +2909,19 @@ function viewLogin(){
     if(ENTRY==="admin"){ heading=t("adminLogin"); sub=platformName()+" · "+t("adminAccess"); }
     form='<form data-form="adminLogin">'+
       '<label class="field"><span>'+esc(t("pin"))+'</span>'+
-      '<input type="password" name="pin" inputmode="numeric" autocomplete="current-password" required aria-label="'+esc(t("pin"))+'"></label>'+
-      '<button class="btn primary wfull" type="submit">'+esc(t("login"))+'</button></form>';
+      '<input type="password" name="pin" inputmode="numeric" autocomplete="current-password" required value="'+
+      esc(ui.adminLoginPin||"")+'" aria-label="'+esc(t("pin"))+'"></label>'+
+      '<button class="btn primary wfull login-submit" type="submit">'+esc(t("login"))+'</button></form>';
   }else{
     if(ENTRY==="student"){ heading=t("studentLogin"); sub=platformName()+" · "+t("studentAccess"); }
     form='<form data-form="studentLogin">'+
       '<label class="field"><span>'+esc(t("indexNumber"))+'</span>'+
-      '<input type="text" name="index" autocomplete="username" required aria-label="'+esc(t("indexNumber"))+'"></label>'+
+      '<input type="text" name="index" autocomplete="username" required value="'+
+      esc(ui.loginIndex||"")+'" aria-label="'+esc(t("indexNumber"))+'"></label>'+
       '<label class="field"><span>'+esc(t("pin"))+'</span>'+
-      '<input type="password" name="pin" inputmode="numeric" autocomplete="current-password" required aria-label="'+esc(t("pin"))+'"></label>'+
-      '<button class="btn primary wfull" type="submit">'+esc(t("login"))+'</button></form>';
+      '<input type="password" name="pin" inputmode="numeric" autocomplete="current-password" required value="'+
+      esc(ui.studentLoginPin||"")+'" aria-label="'+esc(t("pin"))+'"></label>'+
+      '<button class="btn primary wfull login-submit" type="submit">'+esc(t("login"))+'</button></form>';
   }
   var tabs="";
   if(!(needsSetup&&ENTRY!=="student")){
@@ -2846,7 +2956,6 @@ function viewLogin(){
     (needsSetup&&ENTRY==="student"?'<div class="warnbox">'+esc(t("setupRequired"))+'</div>':"")+
     (ui.loginError?'<div class="err" role="alert">'+esc(ui.loginError)+'</div>':"")+
     form+cross+
-    '<p class="hint" style="margin-top:16px">'+esc(t("releaseNote",{version:appVersion()}))+'</p>'+
     '</div></div></div>';
 }
 
@@ -4798,15 +4907,23 @@ function updatePaletteAndProgress(){
 }
 function finalizeSubmit(auto){
   var e=examById(ui.examId), sub=currentAttempt();
-  if(!e||!sub) return;
-  sub.status="submitted"; sub.submittedAt=Date.now();
-  applyAutoMarks(e,sub);
-  var allObjective=e.questions.every(function(q){return isObjective(q);});
-  if(allObjective&&e.release==="immediate"){ sub.status="published"; recalcPoints(); checkBadges(sub.studentId); }
-  saveDB(); closeModal();
-  toast(auto==="warnings"?t("autoSubmittedWarnings")
-        :auto?t("timeUp"):t("submittedOk"));
-  go("myResult",{subId:sub.id});
+  if(!e||!sub||sub._submitting) return;
+  sub._submitting=true;
+  closeModal();
+  showBusy("submitting");
+  setTimeout(function(){
+    try{
+      sub.status="submitted"; sub.submittedAt=Date.now();
+      applyAutoMarks(e,sub);
+      var allObjective=e.questions.every(function(q){return isObjective(q);});
+      if(allObjective&&e.release==="immediate"){ sub.status="published"; recalcPoints(); checkBadges(sub.studentId); }
+      delete sub._submitting;
+      saveDB();
+      toast(auto==="warnings"?t("autoSubmittedWarnings")
+            :auto?t("timeUp"):t("submittedOk"));
+      go("myResult",{subId:sub.id});
+    }finally{ hideBusy(); }
+  },90);
 }
 function viewMyResult(){
   var s=subById(ui.subId); if(!s) return viewMyExams();
@@ -5854,6 +5971,11 @@ function bpRefreshTotals(){
 
 /* ============ actions ============ */
 var actions={
+  bootRetry:function(el){
+    var restore=setBtnBusy(el,"loading");
+    if(bootRetryFn) bootRetryFn(restore); else restore();
+  },
+  bootContinue:function(){ if(bootContinueFn) bootContinueFn(); },
   setLang:function(el){ DB.lang=el.getAttribute("data-lang"); saveDB(true); render(); },
   loginTab:function(el){
     var tab=el.getAttribute("data-tab");
@@ -6424,15 +6546,16 @@ var forms={
   adminLogin:function(f){
     var pin=f.pin.value.trim();
     if(!DB.adminPin){ ui.loginError=t("setupRequired"); render(); return; }
-    if(pin===DB.adminPin){ ui.session={role:"admin"}; ui.loginError=""; go("dashboard"); }
+    if(pin===DB.adminPin){ ui.adminLoginPin=""; ui.session={role:"admin"}; ui.loginError=""; go("dashboard"); }
     else { ui.loginError=t("invalidAdminPin"); render(); }
   },
   studentLogin:function(f){
     var idx=f.index.value.trim(), pin=f.pin.value.trim();
+    ui.loginIndex=idx;
     var stu=DB.students.find(function(s){return s.index.toLowerCase()===idx.toLowerCase();});
     if(!stu){ ui.loginError=t("studentNotFound"); render(); return; }
     if(stu.pin!==pin){ ui.loginError=t("wrongStudentPin"); render(); return; }
-    ui.session={role:"student",studentId:stu.id}; ui.loginError=""; go("studentHome");
+    ui.studentLoginPin=""; ui.session={role:"student",studentId:stu.id}; ui.loginError=""; go("studentHome");
   },
   studentForm:function(f){
     var index=f.index.value.trim(), name=f.name.value.trim(), cls=f.cls.value.trim();
@@ -6752,7 +6875,9 @@ var forms={
 var changes={
   importStudents:function(el){
     var file=el.files&&el.files[0]; el.value=""; if(!file) return;
+    showPill("uploading");
     readFileAsText(file,function(text){
+      hidePill();
       var lines=text.split(/\r?\n/).filter(function(l){return l.trim();});
       var added=0,skipped=0;
       lines.forEach(function(line,i){
@@ -6771,7 +6896,9 @@ var changes={
   importQuestions:function(el){
     var file=el.files&&el.files[0]; el.value=""; if(!file) return;
     var e=examById(ui.examId);
+    showPill("uploading");
     readFileAsText(file,function(text){
+      hidePill();
       var data; try{ data=JSON.parse(text); }catch(err){ toast(t("invalidJson")); return; }
       if(!Array.isArray(data)){ toast(t("invalidJson")); return; }
       var added=0;
@@ -6852,11 +6979,15 @@ var changes={
     var errEl=document.getElementById("uploadError");
     function fail(msg){ if(errEl) errEl.innerHTML='<div class="err" style="margin-top:12px" role="alert">'+esc(msg)+'</div>'; }
     var pending=files.length, failed=false;
+    showPill("uploading");
+    function uploadDone(){ hidePill(); }
     files.forEach(function(file){
       var isImg=file.type.indexOf("image/")===0,
           isPdf=file.type==="application/pdf"||/\.pdf$/i.test(file.name);
-      if(!isImg&&!isPdf){ failed=true; fail(t("invalidFileType")); pending--; return; }
-      if(isPdf&&file.size>3*1024*1024){ failed=true; fail(t("paperTooLarge")); pending--; return; }
+      if(!isImg&&!isPdf){ failed=true; fail(t("invalidFileType")); pending--;
+        if(pending===0) uploadDone(); return; }
+      if(isPdf&&file.size>3*1024*1024){ failed=true; fail(t("paperTooLarge")); pending--;
+        if(pending===0) uploadDone(); return; }
       compressImageFile(file,function(stored){
         if(!sub.answers[qid]) sub.answers[qid]={};
         if(!sub.answers[qid].files) sub.answers[qid].files=[];
@@ -6864,12 +6995,12 @@ var changes={
         sub.answers[qid].file=sub.answers[qid].files[0];
         pending--;
         if(pending===0){
+          uploadDone();
           if(!saveDB()){ fail(t("storageFull")); return; }
           render();
         }
       });
     });
-    if(pending===0&&failed){ /* errors already shown */ }
   },
   replacePage:function(el){
     var file=el.files&&el.files[0]; var idx=+el.getAttribute("data-i");
@@ -6879,7 +7010,9 @@ var changes={
     var isImg=file.type.indexOf("image/")===0,
         isPdf=file.type==="application/pdf"||/\.pdf$/i.test(file.name);
     if(!isImg&&!isPdf){ toast(t("invalidFileType")); return; }
+    showPill("uploading");
     compressImageFile(file,function(stored){
+      hidePill();
       var a=sub.answers[qid];
       if(!a||!a.files) return;
       a.files[idx]=stored; a.file=a.files[0];
@@ -6913,7 +7046,9 @@ var changes={
   questionImage:function(el){
     var file=el.files&&el.files[0]; el.value=""; if(!file) return;
     if(file.type.indexOf("image/")!==0){ toast(t("invalidFileType")); return; }
+    showPill("uploading");
     compressImageFile(file,function(stored){
+      hidePill();
       ui.pendingQImage={name:stored.name,dataUrl:stored.dataUrl};
       var p=document.getElementById("qImagePreview");
       if(p) p.innerHTML='<img class="thumb" src="'+safeDataUrl(stored.dataUrl,"image")+
@@ -6930,7 +7065,9 @@ var changes={
     var isPdf=file.type==="application/pdf"||/\.pdf$/i.test(file.name);
     if(!isPdf){ fail(t("invalidFileType")); return; }
     if(file.size>3*1024*1024){ fail(t("paperTooLarge")); return; }
+    showPill("uploading");
     readAsDataUrl(file,function(url){
+      hidePill();
       ui.pendingPaper={name:file.name,size:file.size,
         type:"application/pdf",dataUrl:url};
       var p=document.getElementById("paperLabel");
@@ -6953,12 +7090,14 @@ var changes={
       if(!ui.importRows.length){ fail(); return; }
       go("importPreview");
     }
+    showPill("uploading");
     if(/\.csv$/i.test(file.name)||file.type==="text/csv"){
-      readFileAsText(file,function(text){ done(parseCsv(text)); });
+      readFileAsText(file,function(text){ hidePill(); done(parseCsv(text)); });
     }else{
       file.arrayBuffer().then(function(buf){
         return parseXlsxBuffer(buf);
-      }).then(done).catch(fail);
+      }).then(function(rows){ hidePill(); done(rows); })
+      .catch(function(){ hidePill(); fail(); });
     }
   },
   bankSubject:function(el){ ui.bankSubject=el.value; render(); },
@@ -6998,7 +7137,9 @@ var changes={
         isPdf=file.type==="application/pdf"||/\.pdf$/i.test(file.name);
     if(!isImg&&!isPdf){ fail(t("invalidFileType")); return; }
     if(isPdf&&file.size>3*1024*1024){ fail(t("paperTooLarge")); return; }
+    showPill("uploading");
     compressImageFile(file,function(stored){
+      hidePill();
       DB.payments.push({id:uid(),examId:e.id,
         studentId:ui.session.studentId,proof:stored,
         status:"pending",submittedAt:Date.now()});
@@ -7907,7 +8048,14 @@ function updateQuizPalette(){
 }
 function finalizeQuiz(auto){
   var quiz=quizById(ui.quizId), attempt=currentQuizAttempt();
-  if(!quiz||!attempt) return;
+  if(!quiz||!attempt||attempt._submitting) return;
+  attempt._submitting=true;
+  closeModal();
+  showBusy("submitting");
+  setTimeout(function(){ finalizeQuizNow(auto,quiz,attempt); },90);
+}
+function finalizeQuizNow(auto,quiz,attempt){
+  try{
   attempt.status="submitted";
   attempt.submittedAt=Date.now();
   attempt.correctCount=quizCorrectCount(quiz,attempt);
@@ -7924,9 +8072,11 @@ function finalizeQuiz(auto){
     attempt.breakdown.participation+attempt.breakdown.streak);
   var fresh=checkBadges(attempt.studentId);
   attempt.newBadges=fresh.map(function(d){return d.id;});
+  delete attempt._submitting;
   saveDB(); closeModal();
   toast(auto?t("quizTimeUp"):t("quizSubmitted"));
   go("quizResult",{quizAttemptId:attempt.id});
+  }finally{ hideBusy(); }
 }
 function viewQuizResult(){
   var attempt=(DB.quizAttempts||[]).find(function(a){
@@ -8651,7 +8801,9 @@ Object.assign(forms,{
 Object.assign(changes,{
   importBackup:function(el){
     var file=el.files&&el.files[0]; el.value=""; if(!file) return;
+    showPill("uploading");
     readFileAsText(file,function(text){
+      hidePill();
       var parsed;
       try{ parsed=JSON.parse(text); }catch(e){ parsed=null; }
       if(!parsed||typeof parsed!=="object"||
@@ -9025,12 +9177,13 @@ function gsPush(options){
   GS.pushing=true;
   var seqAtStart=GS.dirtySeq;
   gsSetStatus("syncing","");
+  showPill("saving");
   var outgoing=cloneJson(DB);
   return gsPrepareUploads(outgoing).then(function(){
     return gsApi("saveState",{state:outgoing,baseRevision:GS.revision,
       force:!!options.force});
   }).then(function(res){
-    GS.pushing=false;
+    GS.pushing=false; hidePill();
     GS.pending=GS.dirtySeq!==seqAtStart;
     GS.conflict=false;
     gsSetStatus("online","");
@@ -9046,7 +9199,7 @@ function gsPush(options){
     }
     return true;
   }).catch(function(err){
-    GS.pushing=false;
+    GS.pushing=false; hidePill();
     GS.pending=true;
     if(err&&err.code==="CONFLICT"){
       GS.conflict=true;
@@ -9075,9 +9228,10 @@ function gsPull(options){
      ["takeExam","quizTake"].indexOf(ui.view)>-1) return Promise.resolve(false);
   GS.pulling=true;
   gsSetStatus("syncing","");
+  showPill("syncingNow");
   var request=GS.token?gsApi("getState",{}):gsApi("bootstrap",{});
   return request.then(function(res){
-    GS.pulling=false;
+    GS.pulling=false; hidePill();
     GS.adminExists=res.adminExists!=null?res.adminExists:GS.adminExists;
     GS.counts=res.counts||GS.counts;
     if(res.state) gsApplyState(res.state,res.revision,
@@ -9088,7 +9242,7 @@ function gsPull(options){
        ["takeExam","quizTake"].indexOf(ui.view)<0) render();
     return true;
   }).catch(function(err){
-    GS.pulling=false;
+    GS.pulling=false; hidePill();
     if(err&&err.code==="AUTH_EXPIRED"&&GS.token){
       gsHandleAuthExpired(err);
     }else{
@@ -9107,6 +9261,11 @@ function gsHandleAuthExpired(err){
 }
 function gsInit(){
   gsLoadLocal();
+  if(GS._wired){
+    if(!gsIsConnected()) return Promise.resolve(false);
+    /* fall through to the load below without re-wiring listeners */
+  }else{
+  GS._wired=true;
   window.addEventListener("online",function(){
     if(gsIsConnected()){
       gsSetStatus("online","");
@@ -9122,6 +9281,7 @@ function gsInit(){
     else if(ui.session&&["takeExam","quizTake"].indexOf(ui.view)<0&&
             !/Form$/.test(ui.view||"")) gsPull({render:true});
   },60000);
+  }
   if(!gsIsConnected()) return Promise.resolve(false);
   gsSetStatus(navigator.onLine===false?"offline":"syncing","");
   if(GS.token){
@@ -9195,9 +9355,9 @@ function gsTestConnection(url){
     render();
     return Promise.resolve(null);
   }
-  ui.gsHealth={ok:true,messageKey:"gsWorking"};
-  render();
+  showBusy("testingConnection");
   return gsApi("health",{},url).then(function(res){
+    hideBusy();
     GS.adminExists=!!res.adminExists;
     GS.counts=res.counts||null;
     ui.gsHealth={ok:true,adminExists:!!res.adminExists,counts:res.counts,
@@ -9206,6 +9366,7 @@ function gsTestConnection(url){
     render();
     return res;
   }).catch(function(err){
+    hideBusy();
     ui.gsHealth={ok:false,message:(err&&err.message)||t("gsTestFail")};
     render();
     return null;
@@ -9218,8 +9379,9 @@ function gsConnectFlow(){
   if(!gsValidUrl(url)){
     ui.gsHealth={ok:false,messageKey:"gsWrongUrl"}; render(); return;
   }
+  showBusy("connecting");
   gsTestConnection(url).then(function(health){
-    if(!health) return;
+    if(!health){ hideBusy(); return; }
     GS.url=url; GS.disabled=false; gsSaveLocal();
     if(!health.adminExists){
       if(ui.session&&ui.session.role==="admin"&&DB.adminPin&&
@@ -9228,13 +9390,13 @@ function gsConnectFlow(){
           centralCounts:health.counts||gsCountsOf({})};
         ui.gsHealth={ok:true,adminExists:false,counts:health.counts,
           messageKey:"gsNoAdminYet"};
-        render();
+        hideBusy(); render();
       }else{
         GS.revision=health.revision||0;
         DB.adminPin=null;
         gsSetStatus("online","gsSetupCentralNote");
         ui.session=null; ui.view="login"; ui.loginTab="admin";
-        render();
+        hideBusy(); render();
       }
       return;
     }
@@ -9247,7 +9409,7 @@ function gsConnectFlow(){
       if(!pin){
         ui.gsHealth={ok:true,adminExists:true,counts:health.counts,
           messageKey:"gsEnterPinToConnect"};
-        render();
+        hideBusy(); render();
         return;
       }
       gsApi("adminLogin",{pin:pin},url).then(function(res){
@@ -9256,8 +9418,9 @@ function gsConnectFlow(){
           localCounts:gsCountsOf(),centralCounts:res.counts};
         ui.gsHealth={ok:true,adminExists:true,counts:res.counts,
           messageKey:"gsMigrationTitle"};
-        render();
+        hideBusy(); render();
       }).catch(function(err){
+        hideBusy();
         ui.gsHealth={ok:false,message:(err&&err.message)||t("gsTestFail")};
         render();
       });
@@ -9268,12 +9431,13 @@ function gsConnectFlow(){
       ui.gsHealth={ok:true,adminExists:true,counts:health.counts,
         messageKey:"gsLoginCentralNote"};
       gsSetStatus("online","gsConnectedMsg");
-      render();
+      hideBusy(); render();
     });
   });
 }
 function gsFinishMigration(upload){
   var migration=ui.gsMigration;
+  showBusy(upload?"saving":"syncingNow");
   if(upload){
     if(migration&&migration.mode==="setup"){
       var pin=DB.adminPin;
@@ -9291,9 +9455,11 @@ function gsFinishMigration(upload){
         GS.pending=true; GS.dirtySeq++;
         return gsPush({force:true});
       }).then(function(){
+        hideBusy();
         gsSetStatus("online","gsConnectedMsg");
         toast(t("gsConnectedMsg")); render();
       }).catch(function(err){
+        hideBusy();
         gsSetStatus("failed",(err&&err.message)||t("gsTestFail"));
         toast((err&&err.message)||t("gsTestFail")); render();
       });
@@ -9306,14 +9472,18 @@ function gsFinishMigration(upload){
       if(!ui.session) ui.session={role:"admin"};
       GS.pending=true; GS.dirtySeq++;
       gsPush({force:true}).then(function(ok){
+        hideBusy();
         if(ok){ toast(t("gsConnectedMsg")); go("dashboard"); }
+        else render();
       });
       return;
     }
     /* Conflict resolution: upload current device state. */
     GS.pending=true; GS.dirtySeq++;
     gsPush({force:true}).then(function(ok){
-      if(ok){ toast(t("gsSyncOk")); render(); }
+      hideBusy();
+      if(ok) toast(t("gsSyncOk"));
+      render();
     });
     return;
   }
@@ -9323,6 +9493,7 @@ function gsFinishMigration(upload){
     ui.gsMigration=null; ui.gsHealth=null; GS.pending=false;
     gsApplyState(migration.centralState,migration.revision,{});
     gsSetStatus("online","gsConnectedMsg");
+    hideBusy();
     toast(t("gsConnectedMsg"));
     if(!ui.session){ ui.session={role:"admin"}; go("dashboard"); }
     else render();
@@ -9330,21 +9501,25 @@ function gsFinishMigration(upload){
   }
   GS.pending=false;
   gsPull({force:true,render:true}).then(function(ok){
+    hideBusy();
     if(ok) toast(t("gsSyncOk"));
   });
 }
 
 /* Google Sheets actions */
 Object.assign(actions,{
-  gsTest:function(){ gsTestConnection(); },
-  gsConnect:function(){ gsConnectFlow(); },
-  gsSyncNow:function(){
+  gsTest:function(el){ setBtnBusy(el,"testingConnection"); gsTestConnection(); },
+  gsConnect:function(el){ setBtnBusy(el,"connecting"); gsConnectFlow(); },
+  gsSyncNow:function(el){
+    setBtnBusy(el,"syncingNow");
+    showBusy("syncingNow");
     gsSetStatus("syncing","");
     var job=GS.pending?gsPush():gsPull({force:true,render:true});
     Promise.resolve(job).then(function(ok){
+      hideBusy();
       if(ok) toast(t("gsSyncOk"));
       render();
-    });
+    }).catch(function(){ hideBusy(); render(); });
   },
   gsDisconnect:function(){
     confirmModal(t("gsDisconnectConfirm"),t("gsDisconnect"),function(){
@@ -9361,8 +9536,8 @@ Object.assign(actions,{
       render();
     },true);
   },
-  gsUploadMigration:function(){ gsFinishMigration(true); },
-  gsDownloadMigration:function(){ gsFinishMigration(false); },
+  gsUploadMigration:function(el){ setBtnBusy(el,"saving"); gsFinishMigration(true); },
+  gsDownloadMigration:function(el){ setBtnBusy(el,"syncingNow"); gsFinishMigration(false); },
   gsCopyStudentNote:function(){
     var text=t("gsStudentNote")+"\n"+gsEffectiveUrl();
     function done(){ toast(t("gsCopied")); }
@@ -9434,6 +9609,7 @@ Object.assign(inputs,{
     var pin=f.pin.value.trim();
     gsSetStatus("syncing","");
     gsApi("adminLogin",{pin:pin}).then(function(res){
+      ui.adminLoginPin="";
       GS.token=res.token; GS.role="admin"; GS.studentId="";
       GS.adminExists=true;
       gsApplyState(res.state,res.revision,{});
@@ -9450,8 +9626,10 @@ Object.assign(inputs,{
   forms.studentLogin=function(f){
     if(!gsIsConnected()){ localStudentLogin(f); return; }
     var idx=f.index.value.trim(), pin=f.pin.value.trim();
+    ui.loginIndex=idx;
     gsSetStatus("syncing","");
     gsApi("studentLogin",{index:idx,pin:pin}).then(function(res){
+      ui.studentLoginPin="";
       GS.token=res.token; GS.role="student"; GS.studentId=res.studentId;
       gsApplyState(res.state,res.revision,{preserveLocalAttempts:true});
       GS.pending=false;
@@ -9475,12 +9653,15 @@ Object.assign(inputs,{
       ui.loginError=t("fillAll"); render(); return;
     }
     gsSetStatus("syncing","");
+    showBusy("submitting");
     gsApi("register",payload).then(function(res){
+      hideBusy();
       GS.revision=res.revision;
       gsSetStatus("online","");
       ui.loginError=""; ui.regMessage=t("regReceived");
       render();
     }).catch(function(err){
+      hideBusy();
       gsSetStatus("failed",(err&&err.message)||t("gsTestFail"));
       ui.loginError=(err&&err.message)||t("gsTestFail");
       ui.regMessage="";
@@ -9493,10 +9674,13 @@ Object.assign(inputs,{
     if(!/^\d{4,6}$/.test(next)){
       ui.formError=t("pinMustBeDigits"); render(); return;
     }
+    showBusy("saving");
     gsApi("changeAdminPin",{currentPin:current,newPin:next}).then(function(){
+      hideBusy();
       ui.formError="";
       toast(t("pinChanged")); render();
     }).catch(function(err){
+      hideBusy();
       ui.formError=(err&&err.message)||t("wrongCurrentPin"); render();
     });
   };
@@ -9522,15 +9706,71 @@ gsLoadLocal();
 document.addEventListener("click",function(ev){
   var el=ev.target.closest("[data-action]");
   if(!el) return;
-  var fn=actions[el.getAttribute("data-action")];
-  if(fn) fn(el,ev);
+  var name=el.getAttribute("data-action");
+  if((busyCount>0||ui.loginBusy)&&name!=="bootRetry"&&name!=="bootContinue") return;
+  var fn=actions[name];
+  if(!fn) return;
+  if(name==="toggleQuizPublish"){
+    var restore=setBtnBusy(el,"publishing");
+    try{ fn(el,ev); }finally{ setTimeout(restore,500); }
+    return;
+  }
+  fn(el,ev);
 });
 document.addEventListener("submit",function(ev){
   var f=ev.target.closest("[data-form]");
   if(!f) return;
   ev.preventDefault();
-  var fn=forms[f.getAttribute("data-form")];
-  if(fn) fn(f,ev);
+  if(busyCount>0||ui.loginBusy) return; /* busy: ignore double submit (Enter key) */
+  var name=f.getAttribute("data-form");
+  var fn=forms[name];
+  if(!fn) return;
+  var key="saving";
+  if(name==="adminLogin"||name==="studentLogin") key="signingIn";
+  else if(name==="registerForm") key="submitting";
+  else if(name==="markingForm"&&ev.submitter&&
+          ev.submitter.getAttribute("data-intent")==="publish") key="publishing";
+  else if((name==="examForm"||name==="dailyQuizForm")&&f.status&&
+          f.status.value==="published") key="publishing";
+  var btn=ev.submitter||f.querySelector('button[type="submit"]');
+  var restore=setBtnBusy(btn,key);
+  if(name==="adminLogin"||name==="studentLogin"||name==="setupForm"){
+    /* Login/setup: show spinner on the button + overlay on the login card
+       immediately, before any network wait, and hold it until the result
+       renders (success/error). Typed input is kept for error re-render. */
+    if(name==="adminLogin") ui.adminLoginPin=f.pin.value;
+    if(name==="studentLogin"){ ui.loginIndex=f.index.value.trim();
+      ui.studentLoginPin=f.pin.value; }
+    ui.loginBusy=true;
+    f.setAttribute("aria-busy","true");
+    var card=f.closest?f.closest(".login-card"):null;
+    if(card&&!card.querySelector(".login-busy")){
+      var ov=document.createElement("div");
+      ov.className="login-busy"; ov.setAttribute("role","status");
+      ov.setAttribute("aria-live","polite");
+      ov.innerHTML='<span class="busy-spinner" aria-hidden="true"></span>'+
+        '<p class="login-busy-text">'+esc(t(key))+'</p>'+
+        '<p class="busy-sub">'+esc(t("pleaseWait"))+'</p>'+
+        '<div class="login-busy-bar" aria-hidden="true"><span></span></div>';
+      card.appendChild(ov);
+    }
+    var clearLoginBusy=function(){
+      ui.loginBusy=false; restore();
+      var o=document.querySelector(".login-busy");
+      if(o&&o.parentNode) o.parentNode.removeChild(o);
+      f.removeAttribute("aria-busy");
+    };
+    /* Safety: network calls time out at 30s; never trap the user. */
+    setTimeout(function(){ if(ui.loginBusy) clearLoginBusy(); },35000);
+    /* Let the spinner paint before processing starts. */
+    setTimeout(function(){
+      try{ fn(f,ev); }
+      catch(err){ clearLoginBusy(); throw err; }
+    },60);
+    return;
+  }
+  try{ fn(f,ev); }
+  finally{ setTimeout(restore,450); }
 });
 document.addEventListener("change",function(ev){
   var el=ev.target.closest("[data-change]");
@@ -9597,27 +9837,65 @@ document.addEventListener("pointerup",function(){ annotDrawing=null; });
 document.addEventListener("pointercancel",function(){ annotDrawing=null; });
 
 /* ============ init ============ */
-loadConfig(function(){
-  loadDB();
-  ui.loginTab=ENTRY==="student"?"student":"admin";
-  var app=document.getElementById("app");
-  if(app) app.innerHTML='<div class="boot" role="status" aria-label="ICT Pulse">'+
-    '<span class="boot-spinner" aria-hidden="true"></span></div>';
-  var booted=false;
-  function bootRender(){
-    if(booted) return; booted=true; render();
-  }
-  setTimeout(bootRender,12000);
-  gsInit().then(function(){
-    if(!booted){ bootRender(); return; }
-    /* Late central-data arrival after the fallback: refresh the login
-       screen only if the user has not started typing or signed in. */
-    if(!ui.session){
-      var typed=false;
-      document.querySelectorAll("#app input").forEach(function(el){
-        if(el.value) typed=true;
-      });
-      if(!typed) render();
+(function(){
+  /* Show the loading overlay immediately, in the saved language, while
+     config + central data load. Static markup in #app covers first paint;
+     this re-renders it with the correct language. */
+  var savedLang="en";
+  try{
+    var rawSaved=store.get(DB_KEY);
+    if(rawSaved){ var parsedSaved=JSON.parse(rawSaved);
+      if(parsedSaved&&L[parsedSaved.lang]) savedLang=parsedSaved.lang; }
+  }catch(e){}
+  DB={lang:savedLang};
+  var appEl=document.getElementById("app");
+  if(appEl) appEl.innerHTML=bootHtml("");
+  loadConfig(function(){
+    loadDB();
+    ui.loginTab=ENTRY==="student"?"student":"admin";
+    if(appEl) appEl.innerHTML=bootHtml("");
+    var booted=false, bootError=false;
+    function bootRender(){
+      if(booted) return; booted=true; bootError=false;
+      bootRetryFn=null; bootContinueFn=null;
+      render();
     }
-  }).catch(bootRender);
-});
+    bootContinueFn=bootRender;
+    function startLoad(isRetry){
+      gsInit().then(function(ok){
+        if(booted){
+          /* Late central-data arrival after the fallback: refresh the login
+             screen only if the user has not started typing or signed in. */
+          if(ok&&!ui.session){
+            var typed=false;
+            document.querySelectorAll("#app input").forEach(function(el){
+              if(el.value) typed=true;
+            });
+            if(!typed) render();
+          }
+          return;
+        }
+        if(ok||!gsIsConnected()){ bootRender(); return; }
+        /* Central load failed: plain message + Retry, or Continue with
+           the data already on this device. */
+        bootError=true;
+        if(appEl) appEl.innerHTML=bootHtml(t("loadFailed"));
+      }).catch(function(){
+        if(!booted&&gsIsConnected()){
+          bootError=true;
+          if(appEl) appEl.innerHTML=bootHtml(t("loadFailed"));
+        }else bootRender();
+      });
+    }
+    bootRetryFn=function(restore){
+      bootError=false;
+      if(appEl) appEl.innerHTML=bootHtml("");
+      startLoad(true);
+      if(restore) restore();
+    };
+    /* 12s fallback: never leave the user on the loading screen. If an
+       error with Retry is already showing, let the user choose. */
+    setTimeout(function(){ if(!bootError) bootRender(); },12000);
+    startLoad(false);
+  });
+})();
