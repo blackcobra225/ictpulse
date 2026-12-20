@@ -879,22 +879,18 @@ button.cal-cell{cursor:pointer}
 @media (max-width:1023px){.wordmark-top{font-size:1.34rem}.wordmark-top .wm-line{width:44px}}
 @media (max-width:859px){.wordmark-light{font-size:2rem}}
 
-/* ===== Google Sheets connection ===== */
-.sync-chip{display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:6px 12px;
-  border-radius:999px;border:1.5px solid #c9d9ec;background:#fff;color:var(--navy);
-  font-weight:800;font-size:.82rem;white-space:nowrap}
-.sync-chip .dot{width:9px;height:9px;border-radius:50%;background:#94a3b8;flex:none}
-.sync-chip.online .dot{background:#16a34a}.sync-chip.syncing .dot{background:#2563eb}
-.sync-chip.failed .dot,.sync-chip.offline .dot{background:#dc2626}
-.sync-chip.local .dot{background:#e8930c}
+/* ===== startup spinner (no card, no text) ===== */
+.boot{min-height:100dvh;display:grid;place-items:center}
+.boot-spinner{width:34px;height:34px;border-radius:50%;border:3.5px solid #c9d9ec;
+  border-top-color:var(--accent,#2563eb);animation:bootspin .8s linear infinite}
+@keyframes bootspin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.boot-spinner{animation-duration:2.4s}}
+/* ===== Google Sheets connection (Admin Settings only) ===== */
 .gs-card{border-color:#b7cff2}
 .gs-status{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
 .gs-steps{margin:10px 0 0;padding-left:22px}
 .gs-steps li{margin:7px 0}
-.gs-login{margin-top:18px;border:1.5px solid #d3e1f0;border-radius:16px;padding:14px 15px;background:#f8fbff}
-.gs-login summary{cursor:pointer;font-weight:800;color:var(--navy);min-height:32px}
 .gs-counts{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:12px 0}
 .gs-countbox{background:#f2f7fd;border:1px solid #d3e1f0;border-radius:14px;padding:12px}
 .gs-url{word-break:break-all}
-@media (max-width:760px){.sync-chip .sync-lbl{display:none}.sync-chip{padding:6px 10px}
-  .gs-counts{grid-template-columns:1fr}}
+@media (max-width:760px){.gs-counts{grid-template-columns:1fr}}
