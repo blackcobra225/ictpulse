@@ -879,12 +879,75 @@ button.cal-cell{cursor:pointer}
 @media (max-width:1023px){.wordmark-top{font-size:1.34rem}.wordmark-top .wm-line{width:44px}}
 @media (max-width:859px){.wordmark-light{font-size:2rem}}
 
-/* ===== startup spinner (no card, no text) ===== */
-.boot{min-height:100dvh;display:grid;place-items:center}
-.boot-spinner{width:34px;height:34px;border-radius:50%;border:3.5px solid #c9d9ec;
-  border-top-color:var(--accent,#2563eb);animation:bootspin .8s linear infinite}
+/* ===== loading: startup overlay, action overlay, button + sync pill ===== */
+.boot{min-height:100dvh;display:grid;place-items:center;padding:24px 18px;
+  background:radial-gradient(560px 380px at 50% 32%,#e3efff 0,rgba(227,239,255,0) 70%),
+  linear-gradient(180deg,#f7faff,#eef4fc)}
+.boot-in{display:flex;flex-direction:column;align-items:center;text-align:center;
+  max-width:420px;width:100%;animation:bootfade .35s ease both}
+.boot .wordmark{font-size:2.5rem}
+.boot-spinner{display:block;flex:none;width:52px;height:52px;border-radius:50%;margin:30px 0 20px;position:relative;
+  border:5px solid #c9d9ec;border-top-color:var(--accent,#2563eb);
+  animation:bootspin .85s linear infinite}
+.boot-spinner::after{content:"";position:absolute;inset:15px;border-radius:50%;
+  background:var(--accent,#2563eb);opacity:.9;animation:bootpulse 1.15s ease-in-out infinite}
+.boot-title{font-size:1.18rem;font-weight:800;color:var(--navy,#0b2a52);margin:0}
+.boot-sub{color:var(--muted);font-weight:650;margin:5px 0 0}
+.boot-bar{width:min(220px,64vw);height:6px;border-radius:99px;background:#d7e5f5;
+  overflow:hidden;margin-top:20px}
+.boot-bar span{display:block;height:100%;width:42%;border-radius:99px;
+  background:linear-gradient(90deg,#2563eb,#60a5fa);animation:bootbar 1.25s ease-in-out infinite}
+.boot-err{color:var(--red);font-weight:700;margin:18px 0 4px;max-width:360px}
+.boot-actions{display:flex;flex-wrap:wrap;gap:10px;justify-content:center;margin-top:16px}
 @keyframes bootspin{to{transform:rotate(360deg)}}
-@media (prefers-reduced-motion:reduce){.boot-spinner{animation-duration:2.4s}}
+@keyframes bootpulse{0%,100%{transform:scale(.55);opacity:.55}50%{transform:scale(1);opacity:1}}
+@keyframes bootbar{0%{transform:translateX(-110%)}100%{transform:translateX(340%)}}
+@keyframes bootfade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.busy-overlay{position:fixed;inset:0;z-index:96;display:grid;place-items:center;
+  padding:20px;background:rgba(8,30,58,.42);backdrop-filter:blur(3px)}
+.busy-card{background:#fff;border:1px solid var(--line);border-radius:22px;
+  box-shadow:0 24px 54px -20px rgba(8,30,58,.5);padding:28px 34px;max-width:min(92vw,360px);
+  display:flex;flex-direction:column;align-items:center;text-align:center;animation:bootfade .25s ease both}
+.busy-spinner{width:48px;height:48px;border-radius:50%;position:relative;margin-bottom:16px;
+  border:5px solid #c9d9ec;border-top-color:var(--accent,#2563eb);animation:bootspin .85s linear infinite}
+.busy-spinner::after{content:"";position:absolute;inset:13px;border-radius:50%;
+  background:var(--accent,#2563eb);animation:bootpulse 1.15s ease-in-out infinite}
+.busy-text{font-size:1.08rem;font-weight:800;color:var(--navy,#0b2a52);margin:0}
+.busy-sub{color:var(--muted);font-weight:650;font-size:.92rem;margin:4px 0 0}
+.btn-spinner{display:inline-block;width:18px;height:18px;flex:none;border-radius:50%;
+  border:2.5px solid rgba(37,99,235,.28);border-top-color:var(--accent,#2563eb);
+  animation:bootspin .75s linear infinite;vertical-align:-3px}
+.btn.primary .btn-spinner,.btn.onblue .btn-spinner{border-color:rgba(255,255,255,.45);border-top-color:#fff}
+.btn.is-busy{opacity:.88;cursor:wait}
+.btn.is-busy:disabled{opacity:.94;cursor:wait}
+.login-card{position:relative}
+.login-submit{position:relative;z-index:6}
+.login-busy{position:absolute;inset:0;z-index:5;display:flex;flex-direction:column;
+  align-items:center;justify-content:center;gap:4px;padding:24px 24px 104px;text-align:center;
+  background:rgba(255,255,255,.84);backdrop-filter:blur(2px);animation:bootfade .2s ease both}
+.login-busy .busy-spinner{margin-bottom:10px}
+.login-busy-text{font-size:1.08rem;font-weight:800;color:var(--navy,#0b2a52);margin:0}
+.login-busy-bar{width:min(220px,64vw);height:6px;border-radius:99px;background:#d7e5f5;
+  overflow:hidden;margin-top:16px}
+.login-busy-bar span{display:block;height:100%;width:42%;border-radius:99px;
+  background:linear-gradient(90deg,#2563eb,#60a5fa);animation:bootbar 1.25s ease-in-out infinite}
+@media (prefers-reduced-motion:reduce){.login-busy{animation:none}.login-busy-bar span{animation-duration:2.6s}}
+.sync-pill{position:fixed;left:14px;z-index:65;display:flex;align-items:center;gap:9px;
+  bottom:calc(16px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)));
+  background:#fff;color:var(--navy,#0b2a52);border:1.5px solid #c4d9f8;border-radius:999px;
+  padding:9px 16px 9px 12px;font-weight:750;font-size:.9rem;
+  box-shadow:0 14px 30px -14px rgba(15,42,76,.45);animation:bootfade .25s ease both;max-width:calc(100vw - 28px)}
+.sync-pill .btn-spinner{width:17px;height:17px}
+@media (max-width:1023px){
+  .sync-pill{bottom:calc(var(--nav-h,66px) + 30px + max(env(safe-area-inset-bottom,0px),var(--bottom-padding,0px)))}
+  .boot .wordmark{font-size:2.1rem}
+}
+@media (prefers-reduced-motion:reduce){
+  .boot-spinner,.busy-spinner,.btn-spinner{animation-duration:2.2s}
+  .boot-spinner::after,.busy-spinner::after,.boot-bar span{animation:none}
+  .boot-in,.busy-card,.sync-pill{animation:none}
+}
+@media print{.boot,.busy-overlay,.sync-pill,.login-busy{display:none!important}}
 /* ===== Google Sheets connection (Admin Settings only) ===== */
 .gs-card{border-color:#b7cff2}
 .gs-status{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
