@@ -1440,7 +1440,6 @@ Object.assign(L.en,{
   platformSaved:"Institute details saved.",
   saveInstitute:"Save institute details",
   studentPinInvalid:"Student PIN must be 4–8 digits.",
-  loading:"Loading ICT Pulse…"
 });
 Object.assign(L.ta,{
   releaseNote:"ICT Pulse {version} · தரவுகள் இந்தச் சாதனத்தில் அல்லது Google Sheets இணைக்கப்பட்டிருக்கும்போது உங்கள் Google Sheet இல் சேமிக்கப்படும்.",
@@ -1476,7 +1475,6 @@ Object.assign(L.ta,{
   platformSaved:"நிறுவன விபரங்கள் சேமிக்கப்பட்டன.",
   saveInstitute:"நிறுவன விபரங்களைச் சேமிக்கவும்",
   studentPinInvalid:"மாணவர் PIN 4–8 இலக்கங்களாக இருக்க வேண்டும்.",
-  loading:"ICT Pulse ஏற்றப்படுகிறது…"
 });
 Object.assign(L.si,{
   releaseNote:"ICT Pulse {version} · දත්ත මෙම උපාංගයේ හෝ Google Sheets සම්බන්ධ වූ විට ඔබේ Google Sheet එකේ ගබඩා වේ.",
@@ -1512,7 +1510,6 @@ Object.assign(L.si,{
   platformSaved:"ආයතන විස්තර සුරැකිණි.",
   saveInstitute:"ආයතන විස්තර සුරකින්න",
   studentPinInvalid:"ශිෂ්‍ය PIN අංකය ඉලක්කම් 4–8 ක් විය යුතුය.",
-  loading:"ICT Pulse පූරණය වෙමින් පවතී…"
 });
 
 
@@ -1547,7 +1544,6 @@ Object.assign(L.en,{
   gsConflict:"Newer data is in Google Sheets. Choose Download Google Sheets data, or Upload this device data to replace it.",
   gsDisconnectConfirm:"Disconnect Google Sheets on this device? Central data stays in Google Sheets. You will log out and this device will use local data only.",
   gsClearConnected:"Disconnect Google Sheets first. Clear all data here would not clear your Google Sheet.",
-  gsStudentStatus:"Your exams and results sync through your institute Google Sheet when you are online. Typed answers are kept on this phone if sync fails.",
   gsSetupCentralNote:"Google Sheets is connected. This Admin PIN will be created once in Google Sheets.",
   gsLoginCentralNote:"Google Sheets connected. Log in with the central Admin/student PIN.",
   gsDataJsonNote:"Student site: put this same URL in data.json googleSheetsWebAppUrl, then redeploy. Students must not receive the Google Sheet link.",
@@ -1583,7 +1579,6 @@ Object.assign(L.ta,{
   gsConflict:"புதிய தரவுகள் Google Sheets இல் உள்ளன. Google Sheets தரவுகளைப் பதிவிறக்கவும் அல்லது இந்தச் சாதனத் தரவுகளைப் பதிவேற்றி மாற்றவும்.",
   gsDisconnectConfirm:"இந்தச் சாதனத்தில் Google Sheets ஐத் துண்டிக்கவா? மையத் தரவுகள் Google Sheets இல் இருக்கும். நீங்கள் வெளியேறுவீர்கள், இந்தச் சாதனம் உள்ளூர் தரவுகளை மட்டும் பயன்படுத்தும்.",
   gsClearConnected:"முதலில் Google Sheets ஐத் துண்டிக்கவும். இங்கே எல்லாத் தரவுகளையும் அழிப்பது உங்கள் Google Sheet ஐ அழிக்காது.",
-  gsStudentStatus:"நீங்கள் இணையத்தில் இருக்கும்போது உங்கள் பரீட்சைகளும் முடிவுகளும் உங்கள் நிறுவன Google Sheet வழியாக ஒத்திசைக்கப்படும். ஒத்திசைவு தோல்வியடைந்தால் தட்டச்சு செய்த விடைகள் இந்தத் தொலைபேசியில் வைக்கப்படும்.",
   gsSetupCentralNote:"Google Sheets இணைக்கப்பட்டது. இந்த Admin PIN Google Sheets இல் ஒருமுறை உருவாக்கப்படும்.",
   gsLoginCentralNote:"Google Sheets இணைக்கப்பட்டது. மைய Admin/மாணவர் PIN ஐப் பயன்படுத்தி உள்நுழையவும்.",
   gsDataJsonNote:"மாணவர் தளம்: அதே URL ஐ data.json googleSheetsWebAppUrl இல் இட்டு மீண்டும் வெளியிடவும். மாணவர்கள் Google Sheet இணைப்பைப் பெறக்கூடாது.",
@@ -1619,7 +1614,6 @@ Object.assign(L.si,{
   gsConflict:"නව දත්ත Google Sheets හි ඇත. Google Sheets දත්ත බාගන්න, නැතහොත් මෙම උපාංගයේ දත්ත උඩුගත කර ප්‍රතිස්ථාපනය කරන්න.",
   gsDisconnectConfirm:"මෙම උපාංගයේ Google Sheets විසන්ධි කරන්නද? මධ්‍යම දත්ත Google Sheets හි පවතී. ඔබ ඉවත් වන අතර මෙම උපාංගය දේශීය දත්ත පමණක් භාවිතා කරයි.",
   gsClearConnected:"පළමුව Google Sheets විසන්ධි කරන්න. මෙහි සියලු දත්ත මැකීමෙන් ඔබේ Google Sheet එක නොමැකේ.",
-  gsStudentStatus:"ඔබ මාර්ගගතව සිටින විට ඔබේ විභාග සහ ප්‍රතිඵල ඔබේ ආයතනයේ Google Sheet එක හරහා සමමුහුර්ත වේ. සමමුහුර්තය අසාර්ථක වුවහොත් ටයිප් කළ පිළිතුරු මෙම දුරකථනයේ රැඳේ.",
   gsSetupCentralNote:"Google Sheets සම්බන්ධයි. මෙම Admin PIN එක Google Sheets හි එක් වරක් සාදනු ලැබේ.",
   gsLoginCentralNote:"Google Sheets සම්බන්ධයි. මධ්‍යම Admin/ශිෂ්‍ය PIN එකෙන් පිවිසෙන්න.",
   gsDataJsonNote:"ශිෂ්‍ය වෙබ් අඩවිය: එම URL එක data.json googleSheetsWebAppUrl හි දමා නැවත ප්‍රකාශ කරන්න. ශිෂ්‍යයින්ට Google Sheet සබැඳිය නොලැබිය යුතුය.",
@@ -2745,7 +2739,7 @@ function topBar(){
     '<button type="button" class="collapsebtn" data-action="toggleSidebar" aria-label="'+
       esc(t(ui.sidebarCollapsed?"expandMenu":"collapseMenu"))+'">'+icon("menu")+'</button>'+
     '<div class="brand">'+brandWordmark("wordmark-top")+'</div>'+
-    '<div class="top-actions">'+gsSyncChipHtml()+langSwitch(true,true)+
+    '<div class="top-actions">'+langSwitch(true,true)+
     '<div class="avatar" aria-hidden="true">'+esc(admin?"A":initials(who))+'</div>'+
     '<span class="who">'+esc(who)+'</span>'+
     '<button type="button" class="logoutbtn" data-action="logout" aria-label="'+esc(t("logout"))+'">'+
@@ -2851,7 +2845,7 @@ function viewLogin(){
     '<p class="muted">'+esc(sub)+'</p>'+tabs+
     (needsSetup&&ENTRY==="student"?'<div class="warnbox">'+esc(t("setupRequired"))+'</div>':"")+
     (ui.loginError?'<div class="err" role="alert">'+esc(ui.loginError)+'</div>':"")+
-    form+gsLoginCardHtml(needsSetup)+cross+
+    form+cross+
     '<p class="hint" style="margin-top:16px">'+esc(t("releaseNote",{version:appVersion()}))+'</p>'+
     '</div></div></div>';
 }
@@ -8735,11 +8729,6 @@ function gsSetStatus(status,message){
   GS.status=status;
   if(message!=null) GS.message=message;
   gsSaveLocal();
-  var chip=document.getElementById("gsSyncChip");
-  if(chip){
-    chip.className="sync-chip "+status;
-    chip.innerHTML=gsSyncChipInner();
-  }
 }
 function gsStatusLabel(){
   if(!gsIsConnected()) return t("gsThisDevice");
@@ -8747,17 +8736,6 @@ function gsStatusLabel(){
   if(GS.status==="failed") return t("gsSyncFailed");
   if(GS.status==="offline"||navigator.onLine===false) return t("gsOffline");
   return t("gsOnline");
-}
-function gsSyncChipInner(){
-  return '<span class="dot" aria-hidden="true"></span><span class="sync-lbl">'+
-    esc(gsStatusLabel())+'</span>';
-}
-function gsSyncChipHtml(){
-  var status=!gsIsConnected()?"local":
-    (navigator.onLine===false?"offline":GS.status);
-  return '<button type="button" id="gsSyncChip" class="sync-chip '+status+
-    '" data-action="nav" data-view="settings" aria-label="'+
-    esc(t("gsTitle")+" · "+gsStatusLabel())+'">'+gsSyncChipInner()+'</button>';
 }
 function gsCountsOf(state){
   state=state||DB;
@@ -8841,16 +8819,7 @@ function gsConnectionFieldsHtml(context){
   return html;
 }
 function gsSettingsCardHtml(admin){
-  if(!admin){
-    return '<section class="card gs-card" style="max-width:760px"><h2>'+
-      esc(t("gsTitle"))+'</h2><div class="gs-status">'+
-      '<span class="chip '+(gsIsConnected()?"published":"awaiting")+'">'+
-      esc(gsIsConnected()?t("gsConnected"):t("gsThisDevice"))+'</span>'+
-      '<span class="chip">'+esc(gsStatusLabel())+'</span></div>'+
-      '<p>'+esc(t("gsStudentStatus"))+'</p>'+
-      (GS.lastSync?'<p class="hint">'+esc(t("gsLastSync"))+': '+
-        esc(fmtDateTime(GS.lastSync))+'</p>':"")+'</section>';
-  }
+  if(!admin) return "";
   return '<section class="card gs-card" style="max-width:760px"><h2>'+
     esc(t("gsTitle"))+'</h2><p>'+esc(t("gsSub"))+'</p>'+
     '<div class="gs-status"><span class="chip '+
@@ -8868,20 +8837,6 @@ function gsSettingsCardHtml(admin){
     '<button type="button" class="btn small" data-action="gsCopyStudentNote">'+
       esc(t("gsCopyStudentNote"))+'</button></div>'+
     gsGuideHtml()+'</section>';
-}
-function gsLoginCardHtml(needsSetup){
-  if(ENTRY==="student"){
-    if(!gsIsConnected()) return "";
-    return '<div class="okbox" style="margin-top:16px">'+
-      esc(t("gsLoginCentralNote"))+'</div>';
-  }
-  var open=ui.gsLoginOpen||GS.status==="failed";
-  return '<details class="gs-login"'+(open?" open":"")+'>'+
-    '<summary>'+esc(t("gsTitle"))+' · '+
-      esc(gsIsConnected()?t("gsConnected"):t("gsThisDevice"))+'</summary>'+
-    '<p class="small muted">'+esc(needsSetup&&gsIsConnected()?
-      t("gsSetupCentralNote"):t("gsSub"))+'</p>'+
-    gsConnectionFieldsHtml("login")+gsGuideHtml()+'</details>';
 }
 function gsApi(action,payload,urlOverride){
   var url=String(urlOverride||gsEffectiveUrl()||"").trim();
@@ -9646,7 +9601,23 @@ loadConfig(function(){
   loadDB();
   ui.loginTab=ENTRY==="student"?"student":"admin";
   var app=document.getElementById("app");
-  if(app) app.innerHTML='<div class="login-shell"><div class="login-card">'+
-    '<p class="strong">'+esc(t("loading"))+'</p></div></div>';
-  gsInit().then(function(){ render(); }).catch(function(){ render(); });
+  if(app) app.innerHTML='<div class="boot" role="status" aria-label="ICT Pulse">'+
+    '<span class="boot-spinner" aria-hidden="true"></span></div>';
+  var booted=false;
+  function bootRender(){
+    if(booted) return; booted=true; render();
+  }
+  setTimeout(bootRender,12000);
+  gsInit().then(function(){
+    if(!booted){ bootRender(); return; }
+    /* Late central-data arrival after the fallback: refresh the login
+       screen only if the user has not started typing or signed in. */
+    if(!ui.session){
+      var typed=false;
+      document.querySelectorAll("#app input").forEach(function(el){
+        if(el.value) typed=true;
+      });
+      if(!typed) render();
+    }
+  }).catch(bootRender);
 });
