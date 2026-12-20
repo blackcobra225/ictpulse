@@ -1,0 +1,90 @@
+{
+  "app": {
+    "name": "ICT Pulse",
+    "version": "1.0.0",
+    "tagline": "Online Exam Platform"
+  },
+  "settings": {
+    "defaultLanguage": "en",
+    "leaderboardOverallVisible": true
+  },
+  "pointsRules": {
+    "examPointsPerPercent": 1,
+    "quizPointsPerCorrect": 10,
+    "streakBonus": 5,
+    "participation": 5
+  },
+  "badges": [
+    {
+      "id": "firstQuiz",
+      "icon": "bolt",
+      "target": 1,
+      "nameKey": "badgeFirstQuiz",
+      "descriptionKey": "badgeFirstQuizDesc"
+    },
+    {
+      "id": "streak3",
+      "icon": "flame",
+      "target": 3,
+      "nameKey": "badgeStreak3",
+      "descriptionKey": "badgeStreak3Desc"
+    },
+    {
+      "id": "streak7",
+      "icon": "flame",
+      "target": 7,
+      "nameKey": "badgeStreak7",
+      "descriptionKey": "badgeStreak7Desc"
+    },
+    {
+      "id": "perfect",
+      "icon": "target",
+      "target": 1,
+      "nameKey": "badgePerfect",
+      "descriptionKey": "badgePerfectDesc"
+    },
+    {
+      "id": "top10",
+      "icon": "trophy",
+      "target": 1,
+      "nameKey": "badgeTop10",
+      "descriptionKey": "badgeTop10Desc"
+    },
+    {
+      "id": "points100",
+      "icon": "medal",
+      "target": 100,
+      "nameKey": "badgePoints100",
+      "descriptionKey": "badgePoints100Desc"
+    },
+    {
+      "id": "points500",
+      "icon": "medal",
+      "target": 500,
+      "nameKey": "badgePoints500",
+      "descriptionKey": "badgePoints500Desc"
+    },
+    {
+      "id": "quiz10",
+      "icon": "calendar",
+      "target": 10,
+      "nameKey": "badgeQuiz10",
+      "descriptionKey": "badgeQuiz10Desc"
+    }
+  ],
+  "collections": {
+    "students": [],
+    "exams": [],
+    "submissions": [],
+    "bank": [],
+    "registrations": [],
+    "announcements": [],
+    "commentBank": [],
+    "payments": [],
+    "seasons": [],
+    "dailyQuizzes": [],
+    "quizAttempts": [],
+    "pointsLedger": [],
+    "badgeAwards": []
+  }
+}
