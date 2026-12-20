@@ -6,13 +6,48 @@
 <meta name="color-scheme" content="light">
 <link rel="icon" href="data:,">
 <title>ICT Pulse · Student</title>
-<link rel="stylesheet" href="style.css">
+<style id="ict-critical-loading">
+/* Critical loading styles: inline so the loading screen is correct even if
+   style.css is old, cached, blocked or missing. Do not move to style.css. */
+html{color-scheme:light}
+html,body{margin:0;padding:0;background:#f7faff;color:#0b2a52;
+  font-family:system-ui,-apple-system,"Segoe UI","Noto Sans Tamil","Noto Sans Sinhala",sans-serif}
+.boot{min-height:100vh;min-height:100dvh;display:grid;place-items:center;
+  padding:24px 18px;box-sizing:border-box;text-align:center;
+  background:radial-gradient(560px 380px at 50% 32%,#e3efff 0,rgba(227,239,255,0) 70%),linear-gradient(180deg,#f7faff,#eef4fc)}
+.boot-in{display:flex;flex-direction:column;align-items:center;text-align:center;max-width:420px;width:100%}
+.boot .wordmark{display:inline-flex;align-items:baseline;gap:5px;font-size:40px;font-weight:850;
+  letter-spacing:-.045em;line-height:1;white-space:nowrap}
+.boot .wm-ict{color:#0b2a52}.boot .wm-pulse{color:#2563eb}
+.boot .wm-line{width:58px;height:20px;align-self:center;margin-left:2px;flex:none}
+.boot .wm-line path{fill:none;stroke:#2563eb;stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
+.boot-spinner{display:block;width:52px;height:52px;flex:none;border-radius:50%;margin:30px 0 20px;
+  border:5px solid #c9d9ec;border-top-color:#2563eb;box-sizing:border-box;
+  animation:ict-boot-spin .85s linear infinite}
+.boot-title{font-size:19px;font-weight:800;color:#0b2a52;margin:0}
+.boot-sub{color:#64748b;font-weight:650;margin:5px 0 0}
+.boot-bar{width:min(220px,64vw);height:6px;border-radius:99px;background:#d7e5f5;overflow:hidden;margin-top:20px}
+.boot-bar span{display:block;height:100%;width:42%;border-radius:99px;
+  background:linear-gradient(90deg,#2563eb,#60a5fa);animation:ict-boot-bar 1.25s ease-in-out infinite}
+@keyframes ict-boot-spin{to{transform:rotate(360deg)}}
+@keyframes ict-boot-bar{0%{transform:translateX(-110%)}100%{transform:translateX(340%)}}
+@media (max-width:480px){.boot .wordmark{font-size:34px}.boot .wm-line{width:48px;height:17px}}
+@media (prefers-reduced-motion:reduce){.boot-spinner{animation-duration:2.2s}.boot-bar span{animation:none}}
+</style>
+<link rel="stylesheet" href="style.css?v=20261221-1">
 </head>
 <body>
-<div id="app"></div>
+<div id="app"><div class="boot" role="status" aria-label="ICT Pulse"><div class="boot-in">
+<span class="wordmark" role="img" aria-label="ICT Pulse"><span class="wm-ict">ict</span><span class="wm-pulse">pulse</span><svg class="wm-line" width="58" height="20" viewBox="0 0 64 24" aria-hidden="true"><path d="M2 12h16l5-8 7 16 5-8h27" fill="none" stroke="#2563eb" stroke-width="3.4" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+<span class="boot-spinner" aria-hidden="true"></span>
+<p class="boot-title">Loading…</p><p class="boot-sub">Please wait</p>
+<div class="boot-bar" aria-hidden="true"><span></span></div>
+</div></div></div>
 <div id="modalRoot"></div>
 <div id="toastRoot"></div>
+<div id="busyRoot"></div>
+<div id="pillRoot"></div>
 <script>window.ICT_PULSE_ENTRY="student";</script>
-<script src="app.js"></script>
+<script src="app.js?v=20261221-1"></script>
 </body>
 </html>
