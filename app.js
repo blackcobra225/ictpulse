@@ -1627,6 +1627,8 @@ Object.assign(L.en,{
   uploading:"Uploading…", connecting:"Connecting…",
   testingConnection:"Testing connection…", syncingNow:"Syncing…",
   working:"Working…", retry:"Retry", continueBtn:"Continue",
+  checking:"Checking connection…", loadingData:"Loading your data…",
+  staleData:"Showing saved data. It will refresh when the connection returns.",
   loadFailed:"Could not load. Check your connection and try again."
 });
 Object.assign(L.ta,{
@@ -1635,6 +1637,8 @@ Object.assign(L.ta,{
   uploading:"பதிவேற்றுகிறது…", connecting:"இணைக்கிறது…",
   testingConnection:"இணைப்பைச் சோதிக்கிறது…", syncingNow:"ஒத்திசைக்கிறது…",
   working:"செயல்படுகிறது…", retry:"மீண்டும் முயற்சிக்கவும்", continueBtn:"தொடரவும்",
+  checking:"இணைப்பைச் சரிபார்க்கிறது…", loadingData:"உங்கள் தரவு ஏற்றப்படுகிறது…",
+  staleData:"சேமிக்கப்பட்ட தரவு காட்டப்படுகிறது. இணைப்பு வந்ததும் புதுப்பிக்கப்படும்.",
   loadFailed:"ஏற்ற முடியவில்லை. உங்கள் இணைப்பைச் சரிபார்த்து மீண்டும் முயற்சிக்கவும்."
 });
 Object.assign(L.si,{
@@ -1643,6 +1647,8 @@ Object.assign(L.si,{
   uploading:"උඩුගත කරමින්…", connecting:"සම්බන්ධ වෙමින්…",
   testingConnection:"සම්බන්ධතාව පරීක්ෂා කරමින්…", syncingNow:"සමමුහුර්ත වෙමින්…",
   working:"ක්‍රියාත්මක වෙමින්…", retry:"නැවත උත්සාහ කරන්න", continueBtn:"ඉදිරියට යන්න",
+  checking:"සම්බන්ධතාව පරීක්ෂා කරමින්…", loadingData:"ඔබේ දත්ත පූරණය වෙමින්…",
+  staleData:"සුරකින ලද දත්ත පෙන්වයි. සම්බන්ධතාව ලැබුණු විට යාවත්කාලීන වේ.",
   loadFailed:"පූරණය කළ නොහැක. ඔබේ සම්බන්ධතාව පරීක්ෂා කර නැවත උත්සාහ කරන්න."
 });
 
@@ -1653,11 +1659,11 @@ var store = {
   set:function(k,v){ memStore[k]=v; try{ localStorage.setItem(k,v); return true; }catch(e){ return false; } },
   del:function(k){ delete memStore[k]; try{ localStorage.removeItem(k); }catch(e){} }
 };
-var APP_VERSION = "1.1.0";
+var APP_VERSION = "1.2.0";
 var ENTRY = (typeof window!=="undefined"&&window.ICT_PULSE_ENTRY)||
   (/admin\.html$/i.test(location.pathname)?"admin":"combined");
 var DEFAULT_CONFIG = {
-  app:{name:"ICT Pulse",version:"1.1.0",tagline:"Online Exam Platform"},
+  app:{name:"ICT Pulse",version:"1.2.0",tagline:"Online Exam Platform"},
   googleSheetsWebAppUrl:"",
   settings:{defaultLanguage:"en",leaderboardOverallVisible:true},
   pointsRules:{examPointsPerPercent:1,quizPointsPerCorrect:10,
@@ -1741,7 +1747,7 @@ function cleanLegacyData(old){
 function platformName(){
   return (DB&&DB.platformName)||CONFIG.app.name||"ICT Pulse";
 }
-function appVersion(){ return CONFIG.app.version||APP_VERSION; }
+function appVersion(){ return APP_VERSION; }
 
 function uid(){ return "id"+Date.now().toString(36)+Math.random().toString(36).slice(2,8); }
 function isoDay(offset){ var d=new Date(); d.setDate(d.getDate()+(offset||0));
@@ -1828,40 +1834,96 @@ function loadDB(){
   }
   if(!DB.lang) DB.lang=CONFIG.settings.defaultLanguage||"en";
   normalizeDB();
-  saveDB(true);
+}
+var CONFIG_CACHE_KEY="ict_pulse_config_v1";
+var configLoaded=false, configPromise=null;
+function applyConfig(cfg){
+  if(!cfg||typeof cfg!=="object") return;
+  CONFIG.app=Object.assign({},DEFAULT_CONFIG.app,cfg.app||{});
+  CONFIG.settings=Object.assign({},DEFAULT_CONFIG.settings,cfg.settings||{});
+  if(cfg.pointsRules)
+    CONFIG.pointsRules=Object.assign({},DEFAULT_CONFIG.pointsRules,cfg.pointsRules);
+  if(Array.isArray(cfg.badges)&&cfg.badges.length) CONFIG.badges=cfg.badges;
+  if(cfg.collections&&typeof cfg.collections==="object")
+    CONFIG.collections=Object.assign(cloneJson(DEFAULT_CONFIG.collections),cfg.collections);
+  CONFIG.googleSheetsWebAppUrl=String(cfg.googleSheetsWebAppUrl||
+    (cfg.settings&&cfg.settings.googleSheetsWebAppUrl)||"").trim();
+}
+function loadCachedConfig(){
+  try{
+    var raw=store.get(CONFIG_CACHE_KEY);
+    if(raw) applyConfig(JSON.parse(raw));
+  }catch(e){}
 }
 function loadConfig(done){
-  var finished=false;
-  function finish(){ if(!finished){ finished=true; done(); } }
-  if(ENTRY==="combined"||!/^https?:$/.test(location.protocol)||typeof fetch!=="function"){
-    finish(); return;
+  done=done||function(){};
+  if(ENTRY==="combined"||!/^https?:$/.test(location.protocol)||
+     typeof fetch!=="function"){
+    configLoaded=true; done(); return Promise.resolve();
   }
-  var timer=setTimeout(finish,2500);
-  fetch("data.json?t="+Date.now(),{cache:"no-store"})
+  if(configPromise){ configPromise.then(done); return configPromise; }
+  var timer=null;
+  var timeout=new Promise(function(resolve){
+    timer=setTimeout(resolve,4000); });
+  var request=fetch("data.json",{cache:"no-cache"})
     .then(function(r){ return r.ok?r.json():null; })
     .then(function(cfg){
       if(cfg&&typeof cfg==="object"){
-        CONFIG.app=Object.assign({},DEFAULT_CONFIG.app,cfg.app||{});
-        CONFIG.settings=Object.assign({},DEFAULT_CONFIG.settings,cfg.settings||{});
-        if(cfg.pointsRules)
-          CONFIG.pointsRules=Object.assign({},DEFAULT_CONFIG.pointsRules,cfg.pointsRules);
-        if(Array.isArray(cfg.badges)&&cfg.badges.length) CONFIG.badges=cfg.badges;
-        if(cfg.collections&&typeof cfg.collections==="object")
-          CONFIG.collections=Object.assign(cloneJson(DEFAULT_CONFIG.collections),cfg.collections);
-        CONFIG.googleSheetsWebAppUrl=String(cfg.googleSheetsWebAppUrl||
-          (cfg.settings&&cfg.settings.googleSheetsWebAppUrl)||"").trim();
+        applyConfig(cfg);
+        try{ store.set(CONFIG_CACHE_KEY,JSON.stringify(cfg)); }catch(e){}
       }
     })
-    .catch(function(){})
-    .then(function(){ clearTimeout(timer); finish(); });
+    .catch(function(){});
+  configPromise=Promise.race([request,timeout]).then(function(){
+    clearTimeout(timer); configLoaded=true; done();
+  });
+  return configPromise;
 }
 var storageWarned=false;
-function saveDB(silent){
-  var ok=store.set(DB_KEY,JSON.stringify(DB));
-  if(!ok && !silent && !storageWarned){ storageWarned=true; toast(t("storageFull")); }
-  if(ok&&typeof gsOnLocalSave==="function") gsOnLocalSave();
+var saveTimer=null, saveDirty=false;
+function persistDB(){
+  /* Student cache never stores fetched questions (which may include
+     revealed correct/model answers); they reload on start/open. */
+  var isStudent=(typeof GS!=="undefined"&&
+      (GS.role==="student"||GS.cacheRole==="student"))||
+    (typeof ui!=="undefined"&&ui.session&&ui.session.role==="student");
+  if(!isStudent) return store.set(DB_KEY,JSON.stringify(DB));
+  var copy=cloneJson(DB);
+  (copy.exams||[]).forEach(function(e){
+    if(e.questions&&e.questions.length) e.questionCount=e.questions.length;
+    e.questions=[];
+  });
+  (copy.dailyQuizzes||[]).forEach(function(q){
+    if(q.questions&&q.questions.length)
+      q.questionCount=q.questions.length;
+    q.questions=[];
+  });
+  return store.set(DB_KEY,JSON.stringify(copy));
+}
+function flushSaveDB(){
+  if(saveTimer){ clearTimeout(saveTimer); saveTimer=null; }
+  if(!saveDirty||!DB) return true;
+  saveDirty=false;
+  var ok=persistDB();
+  if(!ok&&!storageWarned){ storageWarned=true; toast(t("storageFull")); }
   return ok;
 }
+function saveDB(silent){
+  /* Autosave (silent) is debounced: typing an answer must not stringify
+     the whole database on every keystroke. Critical saves flush now and
+     return the real result, so storage-full checks stay truthful. */
+  saveDirty=true;
+  if(saveTimer) clearTimeout(saveTimer);
+  var ok=true;
+  if(silent) saveTimer=setTimeout(flushSaveDB,400);
+  else ok=flushSaveDB();
+  if(typeof gsOnLocalSave==="function") gsOnLocalSave();
+  return ok;
+}
+window.addEventListener("pagehide",function(){ flushSaveDB(); });
+document.addEventListener("visibilitychange",function(){
+  if(document.hidden) flushSaveDB();
+});
 /* ============ helpers ============ */
 function t(key,vars){
   var s=(L[DB.lang]&&L[DB.lang][key])||L.en[key]||key;
@@ -1912,7 +1974,15 @@ function countableMax(exam){
   });
   return Math.round(total*100)/100;
 }
-function totalMarks(exam){ return countableMax(exam); }
+function qCount(exam){
+  if(!exam) return 0;
+  return (exam.questions&&exam.questions.length)||exam.questionCount||0;
+}
+function totalMarks(exam){
+  if(exam&&!(exam.questions&&exam.questions.length)&&
+     exam.totalMarksCache!=null) return exam.totalMarksCache;
+  return countableMax(exam);
+}
 function examWindow(exam){
   var s=new Date(exam.date+"T"+(exam.start||"00:00")+":00").getTime();
   var e=new Date(exam.date+"T"+(exam.end||"23:59")+":00").getTime();
@@ -1986,8 +2056,9 @@ function objectiveScore(q,a){
   return 0;
 }
 function mcqScore(exam,sub){
-  if(typeof gsSanitizedMode==="function"&&gsSanitizedMode()&&
-     sub.objectiveGot!=null&&sub.objectiveMax!=null)
+  if(sub.objectiveGot!=null&&sub.objectiveMax!=null&&
+     (!(exam.questions&&exam.questions.length)||
+      (typeof gsSanitizedMode==="function"&&gsSanitizedMode())))
     return {got:sub.objectiveGot,max:sub.objectiveMax};
   var got=0,max=0;
   exam.questions.forEach(function(q){ if(!isObjective(q))return; max+=+q.marks||0;
@@ -2024,6 +2095,8 @@ function countedQuestionIds(exam,sub){
   return counted;
 }
 function subTotal(exam,sub){
+  if(exam&&!(exam.questions&&exam.questions.length)&&
+     sub&&sub.summaryTotal!=null) return sub.summaryTotal;
   var counted=countedQuestionIds(exam,sub), total=0;
   exam.questions.forEach(function(q){
     if(!counted[q.id]) return;
@@ -2765,6 +2838,26 @@ function go(view,extra){ ui.view=view; ui.formError="";
   render(); window.scrollTo(0,0); }
 function stopTimer(){ if(timerInt){ clearInterval(timerInt); timerInt=null; } }
 
+function dataBannerHtml(){
+  if(typeof GS==="undefined"||!ui.session) return "";
+  if(ui.view==="takeExam"||ui.view==="quizTake") return "";
+  if(GS.dataPending)
+    return '<div class="data-banner" role="status">'+
+      '<span class="btn-spinner" aria-hidden="true"></span><span>'+
+      esc(t("loadingData"))+'</span></div>';
+  if(GS.stale)
+    return '<div class="data-banner stale" role="status"><span>'+
+      esc(t("staleData"))+'</span>'+
+      '<button type="button" class="btn small" data-action="gsRetryData">'+
+      esc(t("retry"))+'</button></div>';
+  return "";
+}
+function viewLoadingHtml(){
+  return '<main class="wrap"><div class="view-loading" role="status">'+
+    '<span class="busy-spinner" aria-hidden="true"></span>'+
+    '<p class="strong">'+esc(t("loadingData"))+'</p>'+
+    '<p class="muted">'+esc(t("pleaseWait"))+'</p></div></main>';
+}
 function render(){
   ui.loginBusy=false;
   stopTimer(); stopMonitor();
@@ -2822,8 +2915,18 @@ function render(){
     else if(ui.view==="settings") body=viewSettings();
     else body=viewStudentHome();
   }
+  /* Lazy loading: admin screens fetch only their collections when
+     opened (dashboard summary is already shown); student leaderboard
+     data fetches when a leaderboard/progress/quiz-board screen opens.
+     Until then the screen shows a loading state, never empty lists. */
+  if(typeof GS!=="undefined"&&typeof gsMissingCollections==="function"&&
+     gsMissingCollections(ui.view).length){
+    gsEnsureCollections(ui.view);
+    body=dataBannerHtml()+viewLoadingHtml();
+  }else body=dataBannerHtml()+body;
   app.innerHTML=shellHtml(body);
   updatePill();
+  if(typeof gsHydrateVisible==="function") gsHydrateVisible();
   if(ui.view==="takeExam"&&ui.session.role==="student") startExamTimer();
   if(ui.view==="quizTake"&&ui.session.role==="student") startQuizTimer();
   if(ui.view==="monitor"&&ui.session.role==="admin") startMonitorRefresh();
@@ -2861,6 +2964,12 @@ function errBox(){ return ui.formError?'<div class="err" role="alert">'+esc(ui.f
 /* ============ login ============ */
 function viewLogin(){
   var needsSetup=!DB.adminPin;
+  if(typeof GS!=="undefined"&&GS.adminExists===true) needsSetup=false;
+  else if(typeof GS!=="undefined"&&GS.adminExists===false&&
+          typeof gsIsConnected==="function"&&gsIsConnected())
+    needsSetup=true;
+  else if(typeof GS!=="undefined"&&GS.adminExists==null&&ui.gsChecking)
+    needsSetup=false; /* unknown yet: login + checking, flip if needed */
   var tab=ui.loginTab;
   if(ENTRY==="admin") tab="admin";
   if(ENTRY==="student"&&tab==="admin") tab="student";
@@ -2955,12 +3064,16 @@ function viewLogin(){
     '<p class="muted">'+esc(sub)+'</p>'+tabs+
     (needsSetup&&ENTRY==="student"?'<div class="warnbox">'+esc(t("setupRequired"))+'</div>':"")+
     (ui.loginError?'<div class="err" role="alert">'+esc(ui.loginError)+'</div>':"")+
+    (ui.gsChecking?'<p class="login-checking" role="status">'+
+      '<span class="btn-spinner" aria-hidden="true"></span><span>'+
+      esc(t("checking"))+'</span></p>':"")+
     form+cross+
     '</div></div></div>';
 }
 
 /* ============ admin dashboard ============ */
 function viewAdminDashboard(){
+  var sum=(typeof GS!=="undefined"&&GS.partial&&GS.summary)?GS.summary:null;
   var live=DB.exams.filter(function(e){return examPhase(e)==="live";});
   var upcoming=DB.exams.filter(function(e){return examPhase(e)==="upcoming";})
     .sort(function(a,b){return examWindow(a).start-examWindow(b).start;});
@@ -2977,7 +3090,17 @@ function viewAdminDashboard(){
     return '<button type="button" class="quickbtn" data-action="nav" data-view="'+view+'">'+
       icon(icn)+'<span>'+esc(t(label))+'</span></button>';
   }
-  var rows=awaiting.slice().sort(function(a,b){return b.submittedAt-a.submittedAt;}).slice(0,5)
+  var rows=sum?(sum.recentAwaiting||[]).map(function(r){
+      return '<div class="listrow"><div class="avatar" aria-hidden="true">'+
+        esc(initials(r.studentName))+'</div>'+
+        '<div class="grow"><span class="strong">'+esc(r.studentName)+
+        '</span><div class="meta"><span>'+esc(r.examTitle)+'</span><span>'+
+        esc(fmtDateTime(r.submittedAt))+'</span></div></div>'+
+        '<button type="button" class="btn small primary" '+
+        'data-action="openMarking" data-id="'+r.id+'">'+
+        esc(t("markNow"))+'</button></div>';
+    }).join("")
+    :awaiting.slice().sort(function(a,b){return b.submittedAt-a.submittedAt;}).slice(0,5)
     .map(function(s){ var stu=studentById(s.studentId),ex=examById(s.examId);
       if(!stu||!ex) return "";
       return '<div class="listrow"><div class="avatar" aria-hidden="true">'+
@@ -2989,7 +3112,21 @@ function viewAdminDashboard(){
         '<button type="button" class="btn small primary" data-action="openMarking" data-id="'+
         s.id+'">'+esc(t("markNow"))+'</button></div>';
     }).join("");
-  var quizCard=todayQuizzes.length?todayQuizzes.map(function(quiz){
+  var quizCard=sum?((sum.todayQuizzes||[]).length?
+      (sum.todayQuizzes||[]).map(function(quiz){
+        return '<div class="listrow"><div class="iconchip">'+icon("bolt")+
+          '</div><div class="grow"><span class="strong">'+esc(quiz.title)+
+          '</span> <span class="chip '+
+          (quiz.status==="published"?"published":"draft")+'">'+
+          esc(quiz.status==="published"?t("published"):t("draft"))+
+          '</span><div class="meta"><span>'+
+          esc(t("quizQuestionsCount",{n:quiz.questionCount||0}))+
+          '</span></div></div>'+
+          '<button type="button" class="btn small" data-action="nav" '+
+          'data-view="dailyQuiz">'+esc(t("viewAll"))+'</button></div>';
+      }).join("")
+      :'<div class="empty">'+esc(t("noQuizToday"))+'</div>')
+    :todayQuizzes.length?todayQuizzes.map(function(quiz){
       var stats=quizAttemptStats(quiz);
       return '<div class="listrow"><div class="iconchip">'+icon("bolt")+'</div>'+
         '<div class="grow"><span class="strong">'+esc(quiz.title)+'</span> '+
@@ -3005,9 +3142,15 @@ function viewAdminDashboard(){
           quiz.id+'">'+esc(t("edit"))+'</button></div>';
     }).join("")
     : '<div class="empty">'+esc(t("noQuizToday"))+'</div>';
-  var nextExam=upcoming[0];
-  var firstSteps=(!DB.students.length||!DB.exams.length||
-    !(DB.dailyQuizzes||[]).length||!(DB.seasons||[]).length)?
+  var nextExam=sum?sum.nextExam:upcoming[0];
+  if(sum&&(sum.topStudents||[]).length){
+    topRows=sum.topStudents.map(function(r){
+      return {student:{name:r.name,index:r.index,cls:r.cls,batch:r.batch},
+        points:r.points,rank:r.rank};
+    });
+  }
+  var firstSteps=(!sum&&(!DB.students.length||!DB.exams.length||
+    !(DB.dailyQuizzes||[]).length||!(DB.seasons||[]).length))?
     '<section class="card first-steps"><h2>'+esc(t("firstStepsTitle"))+'</h2>'+
     '<p class="muted">'+esc(t("firstStepsSub"))+'</p><ol>'+
     '<li>'+esc(t("firstStepStudents"))+'</li>'+
@@ -3023,16 +3166,17 @@ function viewAdminDashboard(){
     '<div class="hero"><h1>'+esc(t("welcomeBack"))+'</h1>'+
       '<p class="hero-sub">'+esc(t("adminHeroSub"))+'</p>'+
       '<div class="hero-stats">'+
-        heroStat(DB.students.length,t("totalStudents"))+
-        heroStat(live.length,t("liveNow"))+
-        heroStat(awaiting.length,t("awaitingMarking"))+
-        heroStat(upcoming.length,t("upcoming"))+
+        heroStat(sum?sum.students:DB.students.length,t("totalStudents"))+
+        heroStat(sum?sum.live:live.length,t("liveNow"))+
+        heroStat(sum?sum.awaiting:awaiting.length,t("awaitingMarking"))+
+        heroStat(sum?sum.upcoming:upcoming.length,t("upcoming"))+
       '</div>'+
-      ((pendingRegs||pendingPays)?'<div class="hero-chips">'+
-        (pendingRegs?'<button type="button" class="hero-chip" data-action="nav" data-view="registrations">'+
-          icon("usercheck")+esc(t("pendingRegistrations"))+': '+pendingRegs+'</button>':"")+
-        (pendingPays?'<button type="button" class="hero-chip" data-action="nav" data-view="payments">'+
-          icon("wallet")+esc(t("pendingPayments"))+': '+pendingPays+'</button>':"")+
+      (((sum?sum.pendingRegistrations:pendingRegs)||
+        (sum?sum.pendingPayments:pendingPays))?'<div class="hero-chips">'+
+        ((sum?sum.pendingRegistrations:pendingRegs)?'<button type="button" class="hero-chip" data-action="nav" data-view="registrations">'+
+          icon("usercheck")+esc(t("pendingRegistrations"))+': '+(sum?sum.pendingRegistrations:pendingRegs)+'</button>':"")+
+        ((sum?sum.pendingPayments:pendingPays)?'<button type="button" class="hero-chip" data-action="nav" data-view="payments">'+
+          icon("wallet")+esc(t("pendingPayments"))+': '+(sum?sum.pendingPayments:pendingPays)+'</button>':"")+
       '</div>':"")+
     '</div>'+
     firstSteps+
@@ -3068,7 +3212,9 @@ function viewAdminDashboard(){
       '<section class="card"><div class="card-head"><h2>'+esc(t("topStudents"))+'</h2>'+
         '<button type="button" class="btn small" data-action="nav" data-view="leaderboard">'+
           esc(t("leaderboard"))+'</button></div>'+
-        (season?'<p class="muted small">'+esc(season.name)+'</p>':"")+
+        ((sum?sum.seasonName:season?season.name:"")?
+          '<p class="muted small">'+
+          esc(sum?sum.seasonName:season.name)+'</p>':"")+
         (topRows.length?rankRowsHtml(topRows,
           function(r){return r.points+" "+t("points");},
           function(r){return t("rank")+" "+r.rank;})
@@ -3172,7 +3318,7 @@ function examMetaLine(e){
   return '<div class="meta"><span>'+esc(e.subject||"")+'</span><span>'+esc(e.cls||"")+'</span>'+
     '<span>'+esc(fmtDate(e.date))+' · '+esc(fmtTime(e.start))+' – '+esc(fmtTime(e.end))+'</span>'+
     '<span>'+e.duration+' '+esc(t("minutes"))+'</span>'+
-    '<span>'+esc(t("questionCount",{n:e.questions.length}))+'</span>'+
+    '<span>'+esc(t("questionCount",{n:qCount(e)}))+'</span>'+
     '<span>'+esc(t("totalMarks"))+': '+totalMarks(e)+'</span></div>';
 }
 function viewExams(){
@@ -4652,11 +4798,12 @@ function viewInstructions(){
   var locked=e.fee>0&&payStatus!=="approved";
   var sectionList=(e.sections||[]).map(function(sec){
     var qs=e.questions.filter(function(q){return q.sectionId===sec.id;});
-    if(!qs.length) return "";
+    var secCount=qs.length||(e.sectionCounts&&e.sectionCounts[sec.id])||0;
+    if(!secCount) return "";
     return '<div class="section-head"><span class="st">'+esc(sec.title)+'</span> '+
-      '<span class="chip">'+esc(t("questionCount",{n:qs.length}))+'</span>'+
-      (sec.optional>0&&sec.optional<qs.length?
-        ' <span class="chip flagged">'+esc(t("answerAny",{k:sec.optional,n:qs.length}))+'</span>':"")+
+      '<span class="chip">'+esc(t("questionCount",{n:secCount}))+'</span>'+
+      (sec.optional>0&&sec.optional<secCount?
+        ' <span class="chip flagged">'+esc(t("answerAny",{k:sec.optional,n:secCount}))+'</span>':"")+
       (sec.instructions?'<div class="muted small">'+esc(sec.instructions)+'</div>':"")+
       '</div>';
   }).join("");
@@ -4669,7 +4816,7 @@ function viewInstructions(){
     '<div class="meta" style="margin-bottom:14px">'+
       '<span>'+esc(fmtDate(e.date))+' · '+esc(fmtTime(e.start))+' – '+esc(fmtTime(e.end))+'</span>'+
       '<span>'+e.duration+' '+esc(t("minutes"))+'</span>'+
-      '<span>'+esc(t("questionCount",{n:e.questions.length}))+'</span>'+
+      '<span>'+esc(t("questionCount",{n:qCount(e)}))+'</span>'+
       '<span>'+esc(t("totalMarks"))+': '+totalMarks(e)+'</span>'+
       '<span>'+esc(t("passMarkShort"))+': '+e.pass+'%</span>'+
       '<span>'+esc(t("attemptInfo",{a:done+1,b:e.attempts}))+'</span></div>'+
@@ -5668,10 +5815,13 @@ function viewStudentHome(){
   var st=streakInfo(stu.id);
   var earned=badgeProgress(stu.id).filter(function(b){return b.earned;});
   var rank=null;
-  if(season){
+  if(season&&(typeof GS==="undefined"||GS.leaderboardLoaded||
+      !gsIsConnected())){
     var mine=seasonRows(season.id,{}).find(function(r){
       return r.student.id===stu.id; });
     if(mine) rank=mine.rank;
+  }else if(typeof GS!=="undefined"&&GS.summary&&GS.summary.rank!=null){
+    rank=GS.summary.rank;
   }
   var notices=DB.announcements
     .filter(function(a){return announcementVisibleTo(a,stu);})
@@ -5983,7 +6133,28 @@ var actions={
     if(ENTRY==="student"&&tab==="admin") tab="student";
     ui.loginTab=tab; ui.loginError=""; render();
   },
-  nav:function(el){ ui.moreOpen=false; go(el.getAttribute("data-view")); },
+  nav:function(el){
+    ui.moreOpen=false;
+    var view=el.getAttribute("data-view");
+    if(view==="studentModel"&&ui.session&&ui.session.role==="student"&&
+       typeof gsEnsureExamQuestions==="function"&&gsIsConnected()&&GS.token){
+      var needed=DB.exams.filter(function(e){
+        return e.modelReleased&&qCount(e)&&
+          !(e.questions&&e.questions.length)&&
+          latestSubs(e.id).some(function(x){
+            return x.studentId===ui.session.studentId&&
+              x.status==="published"; });
+      });
+      if(needed.length){
+        showBusy("loading");
+        Promise.all(needed.map(function(e){
+          return gsEnsureExamQuestions(e.id).catch(function(){});
+        })).then(function(){ hideBusy(); go(view); });
+        return;
+      }
+    }
+    go(view);
+  },
   logout:function(){
     var role=ui.session?ui.session.role:"student";
     ui.session=null; ui.view="login"; ui.loginError=""; ui.moreOpen=false;
@@ -6214,8 +6385,33 @@ var actions={
 
   /* student */
   openInstructions:function(el){ go("instructions",{examId:el.getAttribute("data-id")}); },
-  resumeExam:function(el){ go("takeExam",{examId:el.getAttribute("data-id"),qIndex:0}); },
-  viewMyResult:function(el){ go("myResult",{subId:el.getAttribute("data-id")}); },
+  resumeExam:function(el){
+    var examId=el.getAttribute("data-id");
+    if(typeof gsEnsureExamQuestions==="function"){
+      showBusy("loading");
+      gsEnsureExamQuestions(examId).then(function(){
+        hideBusy(); go("takeExam",{examId:examId,qIndex:0});
+      }).catch(function(err){
+        hideBusy(); toast((err&&err.message)||t("loadFailed"));
+      });
+      return;
+    }
+    go("takeExam",{examId:examId,qIndex:0});
+  },
+  viewMyResult:function(el){
+    var subId=el.getAttribute("data-id");
+    var sub=subById(subId);
+    if(sub&&typeof gsEnsureExamQuestions==="function"){
+      showBusy("loading");
+      gsEnsureExamQuestions(sub.examId).then(function(){
+        hideBusy(); go("myResult",{subId:subId});
+      }).catch(function(){
+        hideBusy(); go("myResult",{subId:subId});
+      });
+      return;
+    }
+    go("myResult",{subId:subId});
+  },
   confirmStart:function(){
     var e=examById(ui.examId); if(!e) return;
     var stu=studentById(ui.session.studentId);
@@ -6241,7 +6437,18 @@ var actions={
     var phase=examPhase(e);
     if(phase==="upcoming"){ ui.formError=t("notYetOpen"); render(); return; }
     if(phase!=="live"){ ui.formError=t("examClosedMsg"); render(); return; }
-    if(!e.questions.length){ ui.formError=t("noQuestions"); render(); return; }
+    if(!qCount(e)){ ui.formError=t("noQuestions"); render(); return; }
+    if(!(e.questions&&e.questions.length)&&
+       typeof gsEnsureExamQuestions==="function"&&gsIsConnected()&&GS.token){
+      showBusy("loading");
+      gsEnsureExamQuestions(e.id).then(function(){
+        hideBusy(); actions.confirmStart();
+      }).catch(function(err){
+        hideBusy();
+        ui.formError=(err&&err.message)||t("loadFailed"); render();
+      });
+      return;
+    }
     var subs=mySubs(e.id);
     if(subs.find(function(s){return s.status==="inprogress";})){ go("takeExam",{qIndex:0}); return; }
     var done=subs.filter(function(s){return s.status!=="inprogress";}).length;
@@ -7414,6 +7621,10 @@ function activeSeason(){
     (DB.seasons||[]).slice().sort(function(a,b){return a.start<b.start?1:-1;})[0]||null;
 }
 function quizById(id){ return (DB.dailyQuizzes||[]).find(function(q){return q.id===id;}); }
+function quizQCount(quiz){
+  if(!quiz) return 0;
+  return (quiz.questions&&quiz.questions.length)||quiz.questionCount||0;
+}
 function quizTargetedTo(quiz,stu){
   if(!stu) return false;
   if(quiz.cls&&String(stu.cls||"").toLowerCase()!==String(quiz.cls).toLowerCase()) return false;
@@ -7477,6 +7688,7 @@ function streakInfo(studentId){
    daily quizzes). Every award is keyed by a unique source id, so
    re-publishing, editing marks or changing rules can never double-count. */
 function recalcPoints(){
+  if(typeof gsSanitizedMode==="function"&&gsSanitizedMode()) return;
   if(!DB.seasons) DB.seasons=[];
   if(!DB.dailyQuizzes) DB.dailyQuizzes=[];
   if(!DB.quizAttempts) DB.quizAttempts=[];
@@ -7613,8 +7825,8 @@ function badgeMetrics(studentId){
   var st=streakInfo(studentId);
   var perfect=attempts.some(function(a){
     var quiz=quizById(a.quizId);
-    return quiz&&quiz.questions.length&&
-      quizCorrectCount(quiz,a)===quiz.questions.length; });
+    return quiz&&quizQCount(quiz)&&
+      quizCorrectCount(quiz,a)===quizQCount(quiz); });
   if(!perfect){
     perfect=DB.exams.some(function(ex){
       var tot=totalMarks(ex); if(!tot) return false;
@@ -7679,9 +7891,12 @@ function v4Normalize(){
     if(!q.status) q.status="draft";
     q.questions.forEach(defaultQuestion);
   });
-  if(typeof gsSanitizedMode==="function"&&gsSanitizedMode()){
-    /* Server already calculated points/badges; correct answers are stripped. */
-  }else{
+  /* Points/badges are recalculated on the mutations that change them and
+     by the server on sync; recomputing on every load/apply is wasted work
+     on large classes. Only a local database with no ledger at all (old
+     backup import) needs one rebuild. */
+  if(!(typeof gsSanitizedMode==="function"&&gsSanitizedMode())&&
+     !DB.pointsLedger.length&&(DB.submissions.length||DB.quizAttempts.length)){
     recalcPoints();
     checkAllBadges();
   }
@@ -7824,7 +8039,7 @@ function todayQuizCardHtml(stu){
       '<div class="quiz-meta">'+streakChip+
       (doneQuiz?'<span class="qm">'+icon("bolt")+
         esc(t("correctCount",{a:quizCorrectCount(doneQuiz,attempt),
-          b:doneQuiz.questions.length}))+'</span>'+
+          b:quizQCount(doneQuiz)}))+'</span>'+
         '<span class="qm">'+icon("medal")+
         esc(t("pointsEarned"))+': +'+((attempt.breakdown&&attempt.breakdown.total)||
           quizPointsFor(doneQuiz,attempt))+'</span>':"")+'</div>'+
@@ -7842,7 +8057,7 @@ function todayQuizCardHtml(stu){
   return head+'<p class="strong" style="color:#fff">'+esc(quiz.title)+
     ""+'</p>'+
     '<div class="quiz-meta">'+
-    '<span class="qm">'+icon("exam")+esc(t("quizQuestionsCount",{n:quiz.questions.length}))+'</span>'+
+    '<span class="qm">'+icon("exam")+esc(t("quizQuestionsCount",{n:quizQCount(quiz)}))+'</span>'+
     '<span class="qm">'+icon("clock")+quiz.minutes+' '+esc(t("minutes"))+'</span>'+
     '<span class="qm">'+icon("medal")+esc(t("pointsPerCorrectShort",{n:quiz.pointsPerCorrect}))+'</span>'+
     streakChip+'</div>'+
@@ -7880,7 +8095,7 @@ function viewDailyQuizStudent(){
       ""+
       '<div class="meta"><span>'+esc(fmtDate(a.date))+'</span>'+
       '<span>'+esc(t("correctCount",{a:quizCorrectCount(quiz,a),
-        b:quiz.questions.length}))+'</span></div></div>'+
+        b:quizQCount(quiz)}))+'</span></div></div>'+
       '<span class="chip type">+'+quizPointsFor(quiz,a)+' '+esc(t("points"))+'</span>'+
       '<button type="button" class="btn small" data-action="viewQuizResultBtn" data-id="'+
       a.id+'">'+esc(t("viewWord"))+'</button></div>';
@@ -8182,7 +8397,7 @@ function viewDailyQuizAdmin(){
       '<div class="meta"><span>'+esc(fmtDate(quiz.date))+'</span>'+
       '<span>'+esc(quiz.subject||"")+'</span>'+
       '<span>'+esc(t("targetLabel"))+': '+esc(quizTargetLabel(quiz))+'</span>'+
-      '<span>'+esc(t("quizQuestionsCount",{n:quiz.questions.length}))+'</span>'+
+      '<span>'+esc(t("quizQuestionsCount",{n:quizQCount(quiz)}))+'</span>'+
       '<span>'+quiz.minutes+' '+esc(t("minutes"))+'</span>'+
       '<span>'+esc(t("pointsPerCorrectShort",{n:quiz.pointsPerCorrect}))+'</span>'+
       '<span>'+esc(t("quizParticipation",{a:stats.attempts.length,
@@ -8578,6 +8793,16 @@ Object.assign(actions,{
   },
   startDailyQuiz:function(el){
     var quiz=quizById(el.getAttribute("data-id")); if(!quiz) return;
+    if(!(quiz.questions&&quiz.questions.length)&&quizQCount(quiz)&&
+       typeof gsEnsureQuizQuestions==="function"&&gsIsConnected()&&GS.token){
+      showBusy("loading");
+      gsEnsureQuizQuestions(quiz.id).then(function(){
+        hideBusy(); actions.startDailyQuiz(el);
+      }).catch(function(err){
+        hideBusy(); toast((err&&err.message)||t("loadFailed"));
+      });
+      return;
+    }
     var stu=studentById(ui.session.studentId);
     var existing=attemptOnDate(stu.id,isoDay(0));
     if(existing&&existing.status==="submitted"){
@@ -8589,7 +8814,7 @@ Object.assign(actions,{
     openModal('<h2>'+esc(t("startQuizTitle"))+'</h2>'+
       '<p class="strong">'+esc(quiz.title)+'</p>'+
       '<div class="meta" style="margin-bottom:10px"><span>'+
-        esc(t("quizQuestionsCount",{n:quiz.questions.length}))+'</span><span>'+
+        esc(t("quizQuestionsCount",{n:quizQCount(quiz)}))+'</span><span>'+
         quiz.minutes+' '+esc(t("minutes"))+'</span><span>'+
         esc(t("pointsPerCorrectShort",{n:quiz.pointsPerCorrect}))+'</span></div>'+
       '<div class="warnbox">'+esc(t("quizOneAttemptRule"))+'</div>'+
@@ -8605,10 +8830,32 @@ Object.assign(actions,{
       });
   },
   resumeDailyQuiz:function(el){
-    go("quizTake",{quizId:el.getAttribute("data-id"),qIndex:0});
+    var quizId=el.getAttribute("data-id");
+    if(typeof gsEnsureQuizQuestions==="function"){
+      showBusy("loading");
+      gsEnsureQuizQuestions(quizId).then(function(){
+        hideBusy(); go("quizTake",{quizId:quizId,qIndex:0});
+      }).catch(function(err){
+        hideBusy(); toast((err&&err.message)||t("loadFailed"));
+      });
+      return;
+    }
+    go("quizTake",{quizId:quizId,qIndex:0});
   },
   viewQuizResultBtn:function(el){
-    go("quizResult",{quizAttemptId:el.getAttribute("data-id")});
+    var attemptId=el.getAttribute("data-id");
+    var attempt=(DB.quizAttempts||[]).find(function(a){
+      return a.id===attemptId; });
+    if(attempt&&typeof gsEnsureQuizQuestions==="function"){
+      showBusy("loading");
+      gsEnsureQuizQuestions(attempt.quizId).then(function(){
+        hideBusy(); go("quizResult",{quizAttemptId:attemptId});
+      }).catch(function(){
+        hideBusy(); go("quizResult",{quizAttemptId:attemptId});
+      });
+      return;
+    }
+    go("quizResult",{quizAttemptId:attemptId});
   },
   quizGoto:function(el){ ui.qIndex=+el.getAttribute("data-i"); render(); },
   quizPrev:function(){ ui.qIndex=Math.max(0,ui.qIndex-1); render(); },
@@ -8846,22 +9093,66 @@ var GS_KEY="ict_pulse_google_sheets_v1";
 var GS={url:"",token:"",role:"",studentId:"",revision:0,lastSync:0,
   pending:false,disabled:false,status:"local",message:"",adminExists:null,
   counts:null,conflict:false,applying:false,pushing:false,pulling:false,
-  dirtySeq:0,pushTimer:null,health:null};
+  dirtySeq:0,pushTimer:null,health:null,versions:{},cacheRole:"",
+  cacheStudentId:"",partial:false,dataPending:false,stale:false,summary:null,
+  inflight:{},pullPromise:null,pushPromise:null,hydrating:{},
+  questionsLoading:{},lastPullAt:0,loadedCollections:{},
+  lazyAdmin:false,leaderboardLoaded:false,collectionsLoading:{}};
+
 function gsLoadLocal(){
   try{
     var raw=store.get(GS_KEY);
     if(raw){
       var saved=JSON.parse(raw);
-      ["url","token","role","studentId","revision","lastSync","pending",
-       "disabled"].forEach(function(k){ if(saved[k]!=null) GS[k]=saved[k]; });
+      ["url","role","studentId","revision","lastSync","pending",
+       "disabled","versions","cacheRole","cacheStudentId","summary",
+       "loadedCollections","leaderboardLoaded"]
+        .forEach(function(k){ if(saved[k]!=null) GS[k]=saved[k]; });
+      GS.token=""; /* session token is memory-only, never stored */
+      if(saved.adminExists!=null) GS.adminExists=!!saved.adminExists;
     }
   }catch(e){}
+  if(!GS.versions||typeof GS.versions!=="object") GS.versions={};
+  /* Cache written by the previous version: it belongs to the last role. */
+  if(!GS.cacheRole&&GS.role){
+    GS.cacheRole=GS.role; GS.cacheStudentId=GS.studentId||"";
+  }
   GS.status=gsEffectiveUrl()?(navigator.onLine===false?"offline":"online"):"local";
 }
+
 function gsSaveLocal(){
-  store.set(GS_KEY,JSON.stringify({url:GS.url,token:GS.token,role:GS.role,
+  store.set(GS_KEY,JSON.stringify({url:GS.url,role:GS.role,
     studentId:GS.studentId,revision:GS.revision,lastSync:GS.lastSync,
-    pending:GS.pending,disabled:GS.disabled}));
+    pending:GS.pending,disabled:GS.disabled,versions:GS.versions,
+    cacheRole:GS.cacheRole,cacheStudentId:GS.cacheStudentId,
+    adminExists:GS.adminExists,summary:GS.summary,
+    loadedCollections:GS.loadedCollections,
+    leaderboardLoaded:GS.leaderboardLoaded}));
+}
+function gsCacheMatches(role,studentId){
+  return !!GS.cacheRole&&GS.cacheRole===role&&
+    (role==="admin"||GS.cacheStudentId===studentId);
+}
+function gsLoginPayload(){
+  return {fast:true,clientVersion:APP_VERSION,
+    knownRevision:GS.revision||0,versions:GS.versions||{},
+    cacheRole:GS.cacheRole||"",cacheStudentId:GS.cacheStudentId||""};
+}
+function gsApplyMeta(res){
+  if(!res) return;
+  if(res.revision!=null) GS.revision=Number(res.revision)||0;
+  if(res.versions&&typeof res.versions==="object"){
+    if(res.collections){
+      Object.keys(res.collections).forEach(function(name){
+        if(res.versions[name]) GS.versions[name]=res.versions[name];
+      });
+    }else GS.versions=res.versions;
+  }
+  if(res.counts) GS.counts=res.counts;
+  if(res.summary) GS.summary=res.summary;
+  if(res.adminExists!=null) GS.adminExists=!!res.adminExists;
+  if(res.platformName&&DB) DB.platformName=res.platformName;
+  if(res.adminName!=null&&DB) DB.adminName=res.adminName;
 }
 function gsEffectiveUrl(){
   if(GS.url) return GS.url;
@@ -8990,20 +9281,24 @@ function gsSettingsCardHtml(admin){
       esc(t("gsCopyStudentNote"))+'</button></div>'+
     gsGuideHtml()+'</section>';
 }
-function gsApi(action,payload,urlOverride){
+
+function gsApiOnce(action,payload,urlOverride){
   var url=String(urlOverride||gsEffectiveUrl()||"").trim();
   if(!gsValidUrl(url)){
     var bad=new Error(t("gsWrongUrl")); bad.code="WRONG_URL";
     return Promise.reject(bad);
   }
-  var body=Object.assign({action:action},payload||{});
+  var body=Object.assign({action:action,clientVersion:APP_VERSION},
+    payload||{});
   if(GS.token&&body.token==null&&
-     ["health","test","setupAdmin","adminLogin","studentLogin","register"]
-       .indexOf(action)<0){
+     ["health","test","ping","bootstrap","setupAdmin","adminLogin",
+      "studentLogin","register"].indexOf(action)<0){
     body.token=GS.token;
   }
   var controller=typeof AbortController!=="undefined"?new AbortController():null;
-  var timer=controller?setTimeout(function(){ controller.abort(); },30000):null;
+  var timeoutMs=action==="uploadFile"?60000:
+    action==="saveState"?45000:20000;
+  var timer=controller?setTimeout(function(){ controller.abort(); },timeoutMs):null;
   return fetch(url,{method:"POST",redirect:"follow",
     headers:{"Content-Type":"text/plain;charset=utf-8"},
     body:JSON.stringify(body),
@@ -9035,10 +9330,62 @@ function gsApi(action,payload,urlOverride){
     throw wrapped;
   });
 }
+function gsApi(action,payload,urlOverride){
+  /* Single-flight: identical reads in flight share one Google request.
+     Safe reads retry once on a network failure; logins/writes never do. */
+  var readActions=["ping","bootstrap","health","test","getState",
+    "getExamQuestions","getQuizQuestions","validateAccessCode"];
+  var isRead=readActions.indexOf(action)>-1;
+  var key=isRead?action+"|"+(urlOverride||"")+"|"+
+    JSON.stringify(payload||{}):"";
+  if(key&&GS.inflight[key]) return GS.inflight[key];
+  var job=gsApiOnce(action,payload,urlOverride).catch(function(err){
+    var retryable=["ping","bootstrap","getState","health"]
+      .indexOf(action)>-1;
+    if(retryable&&err&&err.code==="NETWORK"){
+      return new Promise(function(resolve){
+        setTimeout(resolve,700);
+      }).then(function(){
+        return gsApiOnce(action,payload,urlOverride);
+      });
+    }
+    throw err;
+  });
+  if(key){
+    GS.inflight[key]=job;
+    var clear=function(){ if(GS.inflight[key]===job) delete GS.inflight[key]; };
+    job.then(clear,clear);
+  }
+  return job;
+}
+
+function gsCarryLocalExtras(oldDB){
+  /* Keep already-downloaded question sets and file contents when a delta
+     replaces a collection with metadata-only records. */
+  if(!oldDB||!DB) return;
+  [["exams"],["dailyQuizzes"]].forEach(function(pair){
+    var name=pair[0], oldById={};
+    (oldDB[name]||[]).forEach(function(r){ oldById[r.id]=r; });
+    (DB[name]||[]).forEach(function(r){
+      var old=oldById[r.id];
+      if(old&&old.questions&&old.questions.length&&
+         !(r.questions&&r.questions.length)) r.questions=old.questions;
+    });
+  });
+  var files={};
+  gsCollectDriveRefs(oldDB).forEach(function(ref){
+    if(ref.parent[ref.key]) files[ref.id]=ref.parent[ref.key];
+  });
+  gsCollectDriveRefs(DB).forEach(function(ref){
+    if(!ref.parent[ref.key]&&files[ref.id])
+      ref.parent[ref.key]=files[ref.id];
+  });
+}
 function gsApplyState(state,revision,options){
   options=options||{};
   if(!state||typeof state!=="object") return;
   var lang=DB&&DB.lang?DB.lang:state.lang;
+  var oldDB=DB;
   var localInProgress=[];
   var localQuizInProgress=[];
   if(options.preserveLocalAttempts&&ui.session&&ui.session.role==="student"){
@@ -9051,6 +9398,7 @@ function gsApplyState(state,revision,options){
   DB=state;
   if(lang) DB.lang=lang;
   normalizeDB();
+  gsCarryLocalExtras(oldDB);
   localInProgress.forEach(function(local){
     var i=DB.submissions.findIndex(function(s){return s.id===local.id;});
     if(i>-1) DB.submissions[i]=local; else DB.submissions.push(local);
@@ -9060,20 +9408,86 @@ function gsApplyState(state,revision,options){
     if(i>-1) DB.quizAttempts[i]=local; else DB.quizAttempts.push(local);
   });
   if(revision!=null) GS.revision=Number(revision)||0;
+  if(options.res) gsApplyMeta(options.res);
   GS.lastSync=Date.now();
   GS.conflict=false;
-  store.set(DB_KEY,JSON.stringify(DB));
+  GS.partial=false; GS.dataPending=false; GS.stale=false;
+  if(GS.role){ GS.cacheRole=GS.role; GS.cacheStudentId=GS.studentId||""; }
+  persistDB();
+  saveDirty=false;
   GS.applying=false;
   gsSaveLocal();
-  gsHydrateUploads();
 }
+function gsApplyDelta(res,options){
+  options=options||{};
+  if(!res) return;
+  /* Only scoped collections from authenticated endpoints are applied;
+     a legacy full-state field is never accepted by this client. */
+  var oldDB=DB;
+  var localInProgress=[], localQuizInProgress=[];
+  if(options.preserveLocalAttempts&&ui.session&&ui.session.role==="student"){
+    localInProgress=(DB.submissions||[]).filter(function(s){
+      return s.studentId===ui.session.studentId&&s.status==="inprogress"; });
+    localQuizInProgress=(DB.quizAttempts||[]).filter(function(a){
+      return a.studentId===ui.session.studentId&&a.status==="inprogress"; });
+  }
+  GS.applying=true;
+  var collections=res.collections||{};
+  Object.keys(collections).forEach(function(name){
+    if(Array.isArray(collections[name])){
+      DB[name]=collections[name];
+      GS.loadedCollections[name]=true;
+    }
+  });
+  if(GS.role==="student"&&options.scope==="leaderboard")
+    GS.leaderboardLoaded=true;
+  if(GS.lazyAdmin&&Object.keys(GS.loadedCollections).length>=13){
+    GS.lazyAdmin=false; GS.partial=false;
+  }
+  var deltas=res.recordDeltas||{};
+  Object.keys(deltas).forEach(function(name){
+    if(!Array.isArray(DB[name])) DB[name]=[];
+    (deltas[name]||[]).forEach(function(record){
+      var i=DB[name].findIndex(function(r){return r.id===record.id;});
+      if(i>-1) DB[name][i]=record; else DB[name].push(record);
+    });
+  });
+  if(res.settings) DB.settings=res.settings;
+  if(res.stateMeta){
+    if(res.stateMeta.platformName) DB.platformName=res.stateMeta.platformName;
+    if(res.stateMeta.adminName!=null) DB.adminName=res.stateMeta.adminName;
+    if(res.stateMeta.adminPin!==undefined) DB.adminPin=res.stateMeta.adminPin;
+    if(res.stateMeta.settings) DB.settings=res.stateMeta.settings;
+  }
+  normalizeDB();
+  gsCarryLocalExtras(oldDB);
+  localInProgress.forEach(function(local){
+    var i=DB.submissions.findIndex(function(s){return s.id===local.id;});
+    if(i>-1) DB.submissions[i]=local; else DB.submissions.push(local);
+  });
+  localQuizInProgress.forEach(function(local){
+    var i=DB.quizAttempts.findIndex(function(a){return a.id===local.id;});
+    if(i>-1) DB.quizAttempts[i]=local; else DB.quizAttempts.push(local);
+  });
+  gsApplyMeta(res);
+  GS.lastSync=Date.now();
+  GS.conflict=false;
+  if(!GS.lazyAdmin) GS.partial=false;
+  GS.dataPending=false; GS.stale=false;
+  if(GS.role){ GS.cacheRole=GS.role; GS.cacheStudentId=GS.studentId||""; }
+  persistDB();
+  saveDirty=false;
+  GS.applying=false;
+  gsSaveLocal();
+}
+
 function gsOnLocalSave(){
   if(GS.applying||!gsIsConnected()||!GS.token) return;
   GS.pending=true;
   GS.dirtySeq++;
   gsSaveLocal();
   if(GS.pushTimer) clearTimeout(GS.pushTimer);
-  GS.pushTimer=setTimeout(function(){ gsPush(); },1200);
+  GS.pushTimer=setTimeout(function(){ gsPush(); },900);
 }
 function gsDataUrlParts(dataUrl){
   var match=String(dataUrl||"").match(/^data:([^;,]+)?(;base64)?,(.*)$/);
@@ -9146,60 +9560,208 @@ function gsCollectDriveRefs(value,refs,seen){
   });
   return refs;
 }
-function gsHydrateUploads(){
-  if(!gsIsConnected()||!GS.token||!DB) return Promise.resolve();
-  var refs=gsCollectDriveRefs(DB);
-  if(!refs.length) return Promise.resolve();
-  var chain=Promise.resolve();
-  refs.slice(0,80).forEach(function(ref){
-    chain=chain.then(function(){
-      return gsApi("downloadFile",{fileId:ref.id}).then(function(res){
-        ref.parent[ref.key]=res.dataUrl;
-      }).catch(function(){});
+
+function gsHydrateVisible(){
+  /* Files download only for the screen being opened, never in bulk after
+     login/sync. At most 40 refs, four at a time. */
+  if(!gsIsConnected()||!GS.token||!DB||!ui.session) return;
+  var roots=[];
+  var view=ui.view;
+  if(view==="markingDetail"){
+    var sub=subById(ui.subId);
+    roots=[sub,sub?examById(sub.examId):null];
+  }else if(view==="myResult"){
+    var s2=subById(ui.subId);
+    roots=[s2,s2?examById(s2.examId):null];
+  }else if(view==="questions"||view==="questionForm"){
+    roots=[examById(ui.examId)];
+  }else if(view==="bank"||view==="bankPicker"||view==="quizBankPicker"){
+    roots=[DB.bank];
+  }else if(view==="payments"){
+    roots=[(DB.payments||[]).slice(0,24)];
+  }else if(view==="payExam"){
+    roots=[examById(ui.payExamId),
+      (DB.payments||[]).filter(function(p){
+        return p.examId===ui.payExamId&&
+          p.studentId===ui.session.studentId; })];
+  }else if(view==="instructions"||view==="takeExam"){
+    roots=[examById(ui.examId)];
+  }else if(view==="quizTake"||view==="quizResult"||view==="dailyQuizForm"){
+    roots=[quizById(ui.quizId)];
+  }else return;
+  var refs=[];
+  roots.forEach(function(root){
+    if(root) gsCollectDriveRefs(root,refs,{}); });
+  refs=refs.filter(function(ref){
+    return !ref.parent[ref.key]&&!GS.hydrating[ref.id];
+  }).slice(0,40);
+  if(!refs.length) return;
+  var viewAtStart=view, filled=0, index=0;
+  function worker(){
+    if(index>=refs.length) return Promise.resolve();
+    var ref=refs[index++];
+    GS.hydrating[ref.id]=true;
+    return gsApi("downloadFile",{fileId:ref.id}).then(function(res){
+      ref.parent[ref.key]=res.dataUrl; filled++;
+    }).catch(function(){}).then(function(){
+      delete GS.hydrating[ref.id];
+      return worker();
     });
-  });
-  return chain.then(function(){
-    GS.applying=true;
-    store.set(DB_KEY,JSON.stringify(DB));
-    GS.applying=false;
-    if(ui.session&&["myResult","payExam","instructions",
-        "questions"].indexOf(ui.view)>-1) render();
+  }
+  Promise.all([worker(),worker(),worker(),worker()]).then(function(){
+    if(filled&&ui.session&&ui.view===viewAtStart){
+      persistDB();
+      render();
+    }
   });
 }
+function gsEnsureExamQuestions(examId){
+  var exam=examById(examId);
+  if(!exam||(exam.questions&&exam.questions.length)||!qCount(exam)||
+     !gsIsConnected()||!GS.token) return Promise.resolve(true);
+  if(GS.questionsLoading["exam:"+examId])
+    return GS.questionsLoading["exam:"+examId];
+  var job=gsApi("getExamQuestions",{examId:examId}).then(function(res){
+    var current=examById(examId);
+    if(current&&res.questions){
+      current.questions=res.questions;
+      if(res.sections) current.sections=res.sections;
+      if(res.paperPdf!==undefined) current.paperPdf=res.paperPdf;
+      current.questionCount=res.questionCount||res.questions.length;
+      if(res.totalMarksCache!=null)
+        current.totalMarksCache=res.totalMarksCache;
+      normalizeDB();
+      persistDB();
+    }
+    return true;
+  }).catch(function(err){
+    if(err&&err.code==="UNKNOWN_ACTION"){
+      return gsPull({force:true}).then(function(){
+        var current=examById(examId);
+        return !!(current&&current.questions&&current.questions.length);
+      });
+    }
+    throw err;
+  });
+  GS.questionsLoading["exam:"+examId]=job;
+  var clear=function(){ delete GS.questionsLoading["exam:"+examId]; };
+  job.then(clear,clear);
+  return job;
+}
+function gsEnsureQuizQuestions(quizId){
+  var quiz=quizById(quizId);
+  if(!quiz||(quiz.questions&&quiz.questions.length)||!quizQCount(quiz)||
+     !gsIsConnected()||!GS.token) return Promise.resolve(true);
+  if(GS.questionsLoading["quiz:"+quizId])
+    return GS.questionsLoading["quiz:"+quizId];
+  var job=gsApi("getQuizQuestions",{quizId:quizId}).then(function(res){
+    var current=quizById(quizId);
+    if(current&&res.questions){
+      current.questions=res.questions;
+      current.questionCount=res.questionCount||res.questions.length;
+      normalizeDB();
+      persistDB();
+    }
+    return true;
+  }).catch(function(err){
+    if(err&&err.code==="UNKNOWN_ACTION"){
+      return gsPull({force:true}).then(function(){
+        var current=quizById(quizId);
+        return !!(current&&current.questions&&current.questions.length);
+      });
+    }
+    throw err;
+  });
+  GS.questionsLoading["quiz:"+quizId]=job;
+  var clear=function(){ delete GS.questionsLoading["quiz:"+quizId]; };
+  job.then(clear,clear);
+  return job;
+}
+
 function gsPush(options){
   options=options||{};
   if(!gsIsConnected()||!GS.token) return Promise.resolve(false);
-  if(GS.pushing&&!options.force) return Promise.resolve(false);
+  if(GS.partial&&!Object.keys(GS.loadedCollections).length){
+    /* Summary only, nothing loaded yet: nothing safe to save. */
+    GS.pending=true; gsSaveLocal();
+    return Promise.resolve(false);
+  }
+  if(GS.pushing){
+    return GS.pushPromise||Promise.resolve(false);
+  }
   if(navigator.onLine===false){
     GS.pending=true; gsSetStatus("offline","gsOffline");
     return Promise.resolve(false);
   }
+  flushSaveDB();
   GS.pushing=true;
   var seqAtStart=GS.dirtySeq;
   gsSetStatus("syncing","");
   showPill("saving");
-  var outgoing=cloneJson(DB);
-  return gsPrepareUploads(outgoing).then(function(){
+  var outgoing;
+  if(GS.role==="student"){
+    /* Students send only their own records; the server merges them into
+       the canonical state and recalculates points/badges. */
+    outgoing={
+      submissions:(DB.submissions||[]).filter(function(r){
+        return r.studentId===GS.studentId; }),
+      quizAttempts:(DB.quizAttempts||[]).filter(function(r){
+        return r.studentId===GS.studentId; }),
+      payments:(DB.payments||[]).filter(function(r){
+        return r.studentId===GS.studentId; })
+    };
+    outgoing=cloneJson(outgoing);
+  }else if(GS.lazyAdmin){
+    /* Send only loaded collections; server merges them into the
+       canonical state and leaves unloaded collections untouched. */
+    outgoing={platformName:DB.platformName,adminName:DB.adminName,
+      lang:DB.lang,settings:DB.settings};
+    Object.keys(GS.loadedCollections).forEach(function(name){
+      outgoing[name]=cloneJson(DB[name]||[]);
+    });
+    (outgoing.exams||[]).forEach(function(e){
+      delete e.questionCount; delete e.totalMarksCache;
+      delete e.sectionCounts; delete e.accessCodeRequired;
+    });
+    (outgoing.dailyQuizzes||[]).forEach(function(q){
+      delete q.questionCount; });
+    (outgoing.submissions||[]).forEach(function(r){
+      delete r.summaryTotal; delete r.summaryMax; });
+  }else{
+    outgoing=cloneJson(DB);
+    (outgoing.exams||[]).forEach(function(e){
+      delete e.questionCount; delete e.totalMarksCache;
+      delete e.sectionCounts; delete e.accessCodeRequired;
+    });
+    (outgoing.dailyQuizzes||[]).forEach(function(q){
+      delete q.questionCount; });
+    (outgoing.submissions||[]).forEach(function(r){
+      delete r.summaryTotal; delete r.summaryMax; });
+  }
+  var job=gsPrepareUploads(outgoing).then(function(){
     return gsApi("saveState",{state:outgoing,baseRevision:GS.revision,
-      force:!!options.force});
+      force:!!options.force,fast:true,versions:GS.versions||{},
+      partialCollections:GS.lazyAdmin?
+        Object.keys(GS.loadedCollections):undefined});
   }).then(function(res){
-    GS.pushing=false; hidePill();
+    GS.pushing=false; GS.pushPromise=null; hidePill();
     GS.pending=GS.dirtySeq!==seqAtStart;
     GS.conflict=false;
     gsSetStatus("online","");
-    if(!GS.pending&&res.state){
-      gsApplyState(res.state,res.revision,{preserveLocalAttempts:true});
-      if(ui.session&&["settings","dashboard","studentHome","leaderboard",
-          "marking","results","dailyQuiz","seasons","students","exams",
-          "rewards","progress"].indexOf(ui.view)>-1&&
-         !document.getElementById("modalRoot").innerHTML) render();
-    }else{
-      GS.revision=res.revision; GS.lastSync=Date.now(); gsSaveLocal();
-      if(GS.pending) gsOnLocalSave();
-    }
+    gsApplyMeta(res);
+    if(res.collections||res.recordDeltas)
+      gsApplyDelta(res,{preserveLocalAttempts:true});
+    GS.lastSync=Date.now(); gsSaveLocal();
+    if(!GS.pending&&ui.session&&
+       ["settings","dashboard","studentHome","leaderboard","marking",
+        "results","dailyQuiz","seasons","students","exams","rewards",
+        "progress"].indexOf(ui.view)>-1&&
+       !document.getElementById("modalRoot").innerHTML&&
+       (res.collections||res.recordDeltas)) render();
+    if(GS.pending) gsOnLocalSave();
     return true;
   }).catch(function(err){
-    GS.pushing=false; hidePill();
+    GS.pushing=false; GS.pushPromise=null; hidePill();
     GS.pending=true;
     if(err&&err.code==="CONFLICT"){
       GS.conflict=true;
@@ -9214,43 +9776,215 @@ function gsPush(options){
     }
     return false;
   });
+  GS.pushPromise=job;
+  return job;
 }
+
 function gsPull(options){
   options=options||{};
   if(!gsIsConnected()) return Promise.resolve(false);
-  if(GS.pulling) return Promise.resolve(false);
+  if(GS.pullPromise) return GS.pullPromise;
   if(GS.pending&&!options.force){
     return gsPush().then(function(ok){
       return ok?gsPull(options):false;
     });
   }
   if(!options.force&&ui.session&&
-     ["takeExam","quizTake"].indexOf(ui.view)>-1) return Promise.resolve(false);
+     ["takeExam","quizTake"].indexOf(ui.view)>-1)
+    return Promise.resolve(false);
+  if(!GS.token) return gsBootstrapPublic();
   GS.pulling=true;
   gsSetStatus("syncing","");
-  showPill("syncingNow");
-  var request=GS.token?gsApi("getState",{}):gsApi("bootstrap",{});
-  return request.then(function(res){
-    GS.pulling=false; hidePill();
-    GS.adminExists=res.adminExists!=null?res.adminExists:GS.adminExists;
-    GS.counts=res.counts||GS.counts;
-    if(res.state) gsApplyState(res.state,res.revision,
-      {preserveLocalAttempts:true});
+  var pillTimer=setTimeout(function(){ showPill("syncingNow"); },600);
+  var job=gsApi("getState",{fast:true,
+    knownRevision:options.knownRevision!=null?options.knownRevision:
+      (GS.revision||0),
+    versions:options.versions||GS.versions||{},
+    cacheRole:GS.cacheRole||"",cacheStudentId:GS.cacheStudentId||"",
+    scope:options.scope||undefined,
+    collections:options.collections||undefined})
+  .then(function(res){
+    clearTimeout(pillTimer);
+    if(pillCount) hidePill();
+    GS.pulling=false; GS.pullPromise=null; GS.lastPullAt=Date.now();
+    var changed=false;
+    if(res.unchanged){
+      gsApplyMeta(res);
+      GS.partial=false; GS.dataPending=false; GS.stale=false;
+      gsSaveLocal();
+    }else if(res.collections||res.recordDeltas){
+      gsApplyDelta(res,{preserveLocalAttempts:true,scope:options.scope});
+      changed=true;
+    }else{
+      gsApplyMeta(res);
+    }
     GS.pending=false;
     gsSetStatus("online","");
-    if(options.render!==false&&ui.session&&
-       ["takeExam","quizTake"].indexOf(ui.view)<0) render();
+    if(changed&&options.render!==false&&ui.session&&
+       ["takeExam","quizTake"].indexOf(ui.view)<0&&
+       !/Form$/.test(ui.view||"")&&
+       !document.getElementById("modalRoot").innerHTML) render();
     return true;
   }).catch(function(err){
-    GS.pulling=false; hidePill();
+    clearTimeout(pillTimer);
+    if(pillCount) hidePill();
+    GS.pulling=false; GS.pullPromise=null;
     if(err&&err.code==="AUTH_EXPIRED"&&GS.token){
       gsHandleAuthExpired(err);
     }else{
+      GS.stale=!!ui.session;
       gsSetStatus(navigator.onLine===false?"offline":"failed",
         (err&&err.message)||t("gsTestFail"));
     }
     return false;
   });
+  GS.pullPromise=job;
+  return job;
+}
+function gsEnsureData(){
+  if(!gsIsConnected()||!GS.token) return Promise.resolve(false);
+  GS.dataPending=true;
+  if(ui.session) render();
+  return gsPull({force:true,render:true}).then(function(ok){
+    GS.dataPending=false;
+    GS.stale=!ok;
+    if(ui.session&&["takeExam","quizTake"].indexOf(ui.view)<0) render();
+    return ok;
+  });
+}
+
+function gsAfterLogin(res,role,studentId){
+  var knownRevision=GS.revision||0;
+  var knownVersions=GS.versions||{};
+  GS.token=res.token; GS.role=role; GS.studentId=studentId||"";
+  GS.adminExists=true;
+  var cacheMatch=gsCacheMatches(role,studentId||"");
+  gsApplyMeta(res);
+  if(res.unchanged&&cacheMatch){
+    GS.partial=false; GS.lazyAdmin=false;
+    GS.dataPending=false; GS.stale=false;
+    GS.pending=GS.pending&&!!GS.token;
+    GS.lastSync=Date.now();
+    if(role==="student"&&DB.students.length>1)
+      GS.leaderboardLoaded=true;
+  }else{
+    if(!cacheMatch){
+      var lang=DB.lang;
+      DB=freshData(lang);
+      DB.platformName=res.platformName||DB.platformName;
+      DB.adminName=res.adminName||"";
+      DB.adminPin="__google_sheets__";
+      normalizeDB();
+      GS.versions={};
+      GS.loadedCollections={};
+      GS.leaderboardLoaded=false;
+      knownRevision=0; knownVersions={};
+    }
+    if(res.profile&&role==="student"){
+      var i=DB.students.findIndex(function(x){return x.id===res.profile.id;});
+      if(i>-1) DB.students[i]=Object.assign({},DB.students[i],res.profile);
+      else DB.students.push(res.profile);
+      normalizeDB();
+    }
+    if(role==="admin"&&!cacheMatch){
+      /* Summary-first: dashboard is ready now, heavy collections load
+         lazily when their screens are opened. No background full pull. */
+      GS.partial=true; GS.lazyAdmin=true; GS.dataPending=false;
+    }else{
+      GS.partial=false; GS.lazyAdmin=false; GS.dataPending=true;
+    }
+    GS.stale=false;
+    persistDB();
+  }
+  gsSetStatus("online","");
+  ui.session=role==="admin"?{role:"admin"}:
+    {role:"student",studentId:studentId};
+  ui.loginError="";
+  go(role==="admin"?"dashboard":"studentHome");
+  if(!GS.dataPending&&GS.pending) gsPush();
+  if(GS.dataPending){
+    /* Home is already visible; scoped home data fills in behind it.
+       Leaderboard summaries load later, when that screen opens. */
+    gsPull({force:true,render:true,knownRevision:knownRevision,
+      versions:knownVersions,
+      scope:role==="student"&&!GS.leaderboardLoaded?"home":undefined})
+    .then(function(ok){
+      GS.dataPending=false;
+      GS.stale=!ok;
+      if(ok&&GS.pending) gsPush();
+      if(ui.session&&["takeExam","quizTake"].indexOf(ui.view)<0) render();
+    });
+  }
+}
+var GS_VIEW_COLLECTIONS={
+  students:["students","registrations"],
+  studentForm:["students"],
+  registrations:["registrations","students"],
+  payments:["payments","students","exams"],
+  exams:["exams","submissions"],
+  examForm:["exams"],
+  questions:["exams"],
+  questionForm:["exams","bank"],
+  bank:["bank"],
+  bankPicker:["bank","exams"],
+  quizBankPicker:["bank","dailyQuizzes"],
+  importPreview:["exams","bank"],
+  marking:["submissions","students","exams"],
+  markingDetail:["submissions","students","exams"],
+  results:["submissions","students","exams"],
+  printReport:["submissions","students","exams","pointsLedger",
+    "seasons","quizAttempts","dailyQuizzes"],
+  analysis:["submissions","students","exams"],
+  progress:["submissions","students","exams","quizAttempts",
+    "dailyQuizzes","pointsLedger","badgeAwards","seasons"],
+  leaderboard:["students","submissions","exams","pointsLedger",
+    "seasons","quizAttempts","dailyQuizzes","badgeAwards"],
+  monitor:["submissions","students","exams"],
+  timetable:["exams","dailyQuizzes"],
+  blueprint:["bank","exams"],
+  dailyQuiz:["dailyQuizzes","quizAttempts","students","bank"],
+  dailyQuizForm:["dailyQuizzes","bank"],
+  seasons:["seasons","pointsLedger","students"],
+  notices:["announcements","exams","students"],
+  noticeForm:["announcements","exams"],
+  settings:["students","exams","submissions","bank","registrations",
+    "announcements","commentBank","payments","seasons","dailyQuizzes",
+    "quizAttempts","pointsLedger","badgeAwards"]
+};
+function gsMissingCollections(view){
+  if(!ui.session||typeof GS==="undefined"||!gsIsConnected()||!GS.token)
+    return [];
+  if(ui.session.role==="admin"){
+    if(!GS.lazyAdmin) return [];
+    var needed=GS_VIEW_COLLECTIONS[view]||[];
+    return needed.filter(function(name){
+      return !GS.loadedCollections[name];
+    });
+  }
+  if(!GS.leaderboardLoaded&&
+     ["leaderboard","progress","dailyQuiz"].indexOf(view)>-1)
+    return ["students","submissions","quizAttempts","pointsLedger"];
+  return [];
+}
+function gsEnsureCollections(view){
+  var missing=gsMissingCollections(view);
+  if(!missing.length) return Promise.resolve(true);
+  var key=missing.slice().sort().join(",");
+  if(GS.collectionsLoading[key]) return GS.collectionsLoading[key];
+  GS.dataPending=true;
+  var job=gsPull({force:true,render:false,collections:missing,
+    knownRevision:0,versions:{},
+    scope:ui.session&&ui.session.role==="student"?"leaderboard":undefined})
+  .then(function(ok){
+    GS.dataPending=false;
+    GS.stale=!ok;
+    if(ui.session&&ui.view===view) render();
+    return ok;
+  });
+  GS.collectionsLoading[key]=job;
+  var clear=function(){ delete GS.collectionsLoading[key]; };
+  job.then(clear,clear);
+  return job;
 }
 function gsHandleAuthExpired(err){
   GS.token=""; GS.role=""; GS.studentId="";
@@ -9259,86 +9993,154 @@ function gsHandleAuthExpired(err){
   ui.loginError=(err&&err.message)||"";
   render();
 }
+
 function gsInit(){
   gsLoadLocal();
-  if(GS._wired){
-    if(!gsIsConnected()) return Promise.resolve(false);
-    /* fall through to the load below without re-wiring listeners */
-  }else{
-  GS._wired=true;
-  window.addEventListener("online",function(){
-    if(gsIsConnected()){
+  if(!GS._wired){
+    GS._wired=true;
+    window.addEventListener("online",function(){
+      if(!gsIsConnected()) return;
       gsSetStatus("online","");
-      if(GS.pending) gsPush(); else if(GS.token) gsPull({render:true});
-    }
-  });
-  window.addEventListener("offline",function(){
-    if(gsIsConnected()) gsSetStatus("offline","gsOffline");
-  });
-  setInterval(function(){
-    if(!gsIsConnected()||!GS.token||document.hidden) return;
-    if(GS.pending) gsPush();
-    else if(ui.session&&["takeExam","quizTake"].indexOf(ui.view)<0&&
-            !/Form$/.test(ui.view||"")) gsPull({render:true});
-  },60000);
+      if(GS.pending&&GS.token) gsPush();
+      else if(ui.session&&GS.token&&!GS.lazyAdmin)
+        gsPull({render:true,scope:GS.role==="student"&&
+          !GS.leaderboardLoaded?"home":undefined});
+      else gsBootstrapPublic();
+    });
+    window.addEventListener("offline",function(){
+      if(gsIsConnected()) gsSetStatus("offline","gsOffline");
+    });
+    document.addEventListener("visibilitychange",function(){
+      if(document.hidden||!gsIsConnected()||!ui.session||!GS.token) return;
+      if(Date.now()-GS.lastPullAt<30000) return;
+      if(GS.pending) gsPush();
+      else if(["takeExam","quizTake"].indexOf(ui.view)<0&&!GS.lazyAdmin)
+        gsPull({render:true,scope:GS.role==="student"&&
+          !GS.leaderboardLoaded?"home":undefined});
+    });
+    setInterval(function(){
+      if(!gsIsConnected()||!GS.token||document.hidden||!ui.session) return;
+      if(GS.pending) gsPush();
+      else if(!GS.lazyAdmin&&["takeExam","quizTake"].indexOf(ui.view)<0&&
+              !/Form$/.test(ui.view||""))
+        gsPull({render:true,scope:GS.role==="student"&&
+          !GS.leaderboardLoaded?"home":undefined});
+    },60000);
   }
   if(!gsIsConnected()) return Promise.resolve(false);
-  gsSetStatus(navigator.onLine===false?"offline":"syncing","");
-  if(GS.token){
-    return gsApi("getState",{}).then(function(res){
-      GS.role=res.role||GS.role;
-      GS.studentId=res.studentId||GS.studentId;
-      GS.counts=res.counts||null;
-      if(GS.pending){
-        /* Keep queued local changes; push them instead of overwriting. */
-        GS.revision=GS.revision||res.revision;
-        gsSetStatus("online","");
-        return gsPush();
-      }
-      gsApplyState(res.state,res.revision,{preserveLocalAttempts:true});
-      gsSetStatus("online","");
-      return true;
-    }).catch(function(err){
-      if(err&&err.code==="AUTH_EXPIRED"){
-        GS.token=""; GS.role=""; GS.studentId=""; gsSaveLocal();
-        return gsBootstrapPublic();
-      }
-      gsSetStatus(navigator.onLine===false?"offline":"failed",
-        (err&&err.message)||t("gsTestFail"));
-      return false;
-    });
-  }
+  /* Warm-up only: a tiny ping wakes Apps Script while the user types
+     their PIN, and tells us setup-vs-login. No data download pre-login. */
   return gsBootstrapPublic();
 }
+function gsCaptureLoginInputs(){
+  var out={};
+  document.querySelectorAll("#app input[name]").forEach(function(el){
+    out[el.getAttribute("name")]=el.value;
+  });
+  return out;
+}
+function gsClearChecking(){
+  ui.gsChecking=false;
+  var checking=document.querySelector(".login-checking");
+  if(checking&&checking.parentNode) checking.parentNode.removeChild(checking);
+}
+function gsResolveLoginScreen(wasSetup){
+  ui.gsChecking=false;
+  if(ui.session) return;
+  if(ENTRY==="student"){
+    gsClearChecking();
+    if(GS.adminExists===false&&!document.querySelector(".login-card .warnbox")){
+      var typedStudent=gsCaptureLoginInputs();
+      render();
+      Object.keys(typedStudent).forEach(function(name){
+        var el=document.querySelector('#app input[name="'+name+'"]');
+        if(el&&typedStudent[name]) el.value=typedStudent[name];
+      });
+    }
+    return;
+  }
+  var needsSetup=!DB.adminPin;
+  if(GS.adminExists===true) needsSetup=false;
+  else if(GS.adminExists===false&&gsIsConnected()) needsSetup=true;
+  var showingSetup=!!document.querySelector('[data-form="setupForm"]');
+  var checking=document.querySelector(".login-checking");
+  if(checking&&checking.parentNode) checking.parentNode.removeChild(checking);
+  if(showingSetup===needsSetup) return;
+  var typed=gsCaptureLoginInputs();
+  if(needsSetup){
+    ui.setupDraft={platformName:platformName(),adminName:"",
+      pin:typed.pin||"",confirmPin:""};
+  }else if(typed.pin){
+    ui.adminLoginPin=typed.pin;
+  }
+  render();
+  Object.keys(typed).forEach(function(name){
+    var el=document.querySelector('#app input[name="'+name+'"]');
+    if(el&&typed[name]) el.value=typed[name];
+  });
+}
+
 function gsBootstrapPublic(){
-  return gsApi("bootstrap",{}).then(function(res){
-    GS.adminExists=!!res.adminExists;
-    GS.counts=res.counts||null;
-    if(res.state){
-      /* Public state is minimal; only replace local cache before setup/login
-         when this device has no local Admin records to protect. */
-      var hasLocalData=DB&&(DB.students.length||DB.exams.length||
-        DB.submissions.length);
-      if(!hasLocalData||ENTRY==="student"){
-        gsApplyState(res.state,res.revision,{});
-      }else{
-        DB.platformName=res.state.platformName||DB.platformName;
-        if(res.adminExists&&!DB.adminPin) DB.adminPin="__google_sheets__";
-        GS.revision=res.revision; GS.lastSync=Date.now(); gsSaveLocal();
+  var platformBefore=DB?DB.platformName:"";
+  return gsApi("ping",{}).then(function(res){
+    gsApplyMeta(res);
+    if(res.platformName&&res.platformName!==platformBefore&&!ui.session){
+      var typedAny=false;
+      document.querySelectorAll("#app input").forEach(function(el){
+        if(el.value) typedAny=true;
+      });
+      if(!typedAny&&GS.adminExists!=null){
+        /* refresh institute name; setup/login flip handled below */
+        var keepChecking=ui.gsChecking;
+        render();
+        ui.gsChecking=keepChecking;
       }
     }
+    if(res.settings&&DB) DB.settings=res.settings;
     gsSetStatus("online","");
+    gsResolveLoginScreen();
     return true;
   }).catch(function(err){
+    if(err&&err.code==="UNKNOWN_ACTION"){
+      /* Previous Code.gs: bootstrap returns a minimal public state. */
+      return gsApi("bootstrap",{}).then(function(res){
+        GS.adminExists=!!res.adminExists;
+        GS.counts=res.counts||null;
+        if(res.state){
+          /* Public bootstrap state is names/settings only; take just
+             those fields, never records from an unauthenticated call. */
+          DB.platformName=res.state.platformName||DB.platformName;
+          DB.adminName=res.state.adminName||DB.adminName;
+          if(res.state.settings) DB.settings=res.state.settings;
+          if(res.adminExists&&!DB.adminPin) DB.adminPin="__google_sheets__";
+          GS.revision=res.revision; GS.lastSync=Date.now();
+        }
+        gsSetStatus("online","");
+        gsResolveLoginScreen();
+        return true;
+      }).catch(function(){
+        gsSetStatus(navigator.onLine===false?"offline":"failed",
+          t("gsTestFail"));
+        ui.gsChecking=false;
+        var checking=document.querySelector(".login-checking");
+        if(checking&&checking.parentNode)
+          checking.parentNode.removeChild(checking);
+        return false;
+      });
+    }
     gsSetStatus(navigator.onLine===false?"offline":"failed",
       (err&&err.message)||t("gsTestFail"));
+    ui.gsChecking=false;
+    var checking=document.querySelector(".login-checking");
+    if(checking&&checking.parentNode) checking.parentNode.removeChild(checking);
     return false;
   });
 }
 function gsOnBackupImported(){
   if(gsIsConnected()){
     GS.token=""; GS.role=""; GS.studentId=""; GS.pending=false;
-    GS.conflict=false;
+    GS.conflict=false; GS.versions={}; GS.cacheRole="";
+    GS.cacheStudentId=""; GS.partial=false; GS.dataPending=false;
     gsSetStatus("online","gsMigrationTitle");
   }
 }
@@ -9412,7 +10214,7 @@ function gsConnectFlow(){
         hideBusy(); render();
         return;
       }
-      gsApi("adminLogin",{pin:pin},url).then(function(res){
+      gsApi("adminLogin",{pin:pin,legacyState:true},url).then(function(res){
         ui.gsMigration={mode:"existing",url:url,token:res.token,
           centralState:res.state,revision:res.revision,
           localCounts:gsCountsOf(),centralCounts:res.counts};
@@ -9450,7 +10252,13 @@ function gsFinishMigration(upload){
         GS.url=migration.url; GS.disabled=false; GS.token=res.token;
         GS.role="admin"; GS.studentId=""; GS.revision=res.revision;
         ui.gsMigration=null; ui.gsHealth=null;
-        gsApplyState(res.state,res.revision,{});
+        if(res.state) gsApplyState(res.state,res.revision,{res:res});
+        else{
+          gsApplyMeta(res);
+          GS.cacheRole="admin"; GS.cacheStudentId="";
+          DB.adminPin="__google_sheets__";
+          persistDB();
+        }
         if(!ui.session) ui.session={role:"admin"};
         GS.pending=true; GS.dirtySeq++;
         return gsPush({force:true});
@@ -9487,6 +10295,22 @@ function gsFinishMigration(upload){
     });
     return;
   }
+  if(migration&&migration.token&&!migration.centralState){
+    GS.url=migration.url; GS.disabled=false; GS.token=migration.token;
+    GS.role="admin"; GS.studentId=""; GS.revision=migration.revision;
+    GS.versions={}; GS.cacheRole=""; GS.cacheStudentId="";
+    ui.gsMigration=null; ui.gsHealth=null; GS.pending=false;
+    gsPull({force:true,render:true}).then(function(ok){
+      hideBusy();
+      if(ok){
+        gsSetStatus("online","gsConnectedMsg");
+        toast(t("gsConnectedMsg"));
+        if(!ui.session){ ui.session={role:"admin"}; go("dashboard"); }
+        else render();
+      }else render();
+    });
+    return;
+  }
   if(migration&&migration.centralState){
     GS.url=migration.url; GS.disabled=false; GS.token=migration.token;
     GS.role="admin"; GS.studentId="";
@@ -9510,6 +10334,7 @@ function gsFinishMigration(upload){
 Object.assign(actions,{
   gsTest:function(el){ setBtnBusy(el,"testingConnection"); gsTestConnection(); },
   gsConnect:function(el){ setBtnBusy(el,"connecting"); gsConnectFlow(); },
+  gsRetryData:function(){ gsEnsureData(); },
   gsSyncNow:function(el){
     setBtnBusy(el,"syncingNow");
     showBusy("syncingNow");
@@ -9525,10 +10350,14 @@ Object.assign(actions,{
     confirmModal(t("gsDisconnectConfirm"),t("gsDisconnect"),function(){
       GS.url=""; GS.token=""; GS.role=""; GS.studentId="";
       GS.pending=false; GS.conflict=false; GS.disabled=true;
+      GS.versions={}; GS.cacheRole=""; GS.cacheStudentId="";
+      GS.adminExists=null; GS.partial=false; GS.dataPending=false;
+      GS.stale=false; GS.summary=null; GS.lazyAdmin=false;
+      GS.loadedCollections={}; GS.leaderboardLoaded=false;
       ui.gsMigration=null; ui.gsHealth=null; ui.gsUrlDraft="";
       if(DB.adminPin==="__google_sheets__") DB.adminPin=null;
       DB.students.forEach(function(s){ delete s.pin; });
-      store.set(DB_KEY,JSON.stringify(DB));
+      persistDB();
       gsSetStatus("local","gsDisconnectedMsg");
       ui.session=null; ui.view="login"; ui.setupDraft=null;
       ui.loginTab=ENTRY==="student"?"student":"admin";
@@ -9568,12 +10397,24 @@ Object.assign(inputs,{
   var localChangePin=forms.changeAdminPin;
   var localLogout=actions.logout;
   var localClear=actions.clearData;
+  function whenConfigReady(fn){
+    /* Login tapped before data.json arrived (first visit): wait for the
+       config instead of guessing local-vs-central. The Signing-in
+       animation is already showing. */
+    if(ENTRY==="combined"||configLoaded||gsIsConnected()){ fn(); return; }
+    loadConfig(function(){ fn(); });
+  }
 
   forms.setupForm=function(f){
-    if(!gsIsConnected()){ localSetup(f); return; }
     var draft={platformName:f.platformName.value.trim(),
       adminName:f.adminName.value.trim(),pin:f.pin.value.trim(),
       confirmPin:f.confirmPin.value.trim()};
+    if(!gsIsConnected()){
+      whenConfigReady(function(){
+        if(gsIsConnected()) forms.setupForm(f); else localSetup(f);
+      });
+      return;
+    }
     ui.setupDraft=draft;
     if(!draft.platformName||!draft.adminName){
       ui.loginError=t("fillAll"); render(); return;
@@ -9588,55 +10429,77 @@ Object.assign(inputs,{
     var outgoing=cloneJson(DB);
     outgoing.platformName=draft.platformName;
     outgoing.adminName=draft.adminName;
-    gsApi("setupAdmin",{platformName:draft.platformName,
-      adminName:draft.adminName,pin:draft.pin,state:outgoing})
+    gsApi("setupAdmin",Object.assign({platformName:draft.platformName,
+      adminName:draft.adminName,pin:draft.pin,state:outgoing},
+      gsLoginPayload()))
     .then(function(res){
       GS.token=res.token; GS.role="admin"; GS.studentId="";
       GS.adminExists=true; ui.setupDraft=null;
-      gsApplyState(res.state,res.revision,{});
+      if(res.state){
+        gsApplyState(res.state,res.revision,{res:res});
+      }else{
+        DB.platformName=draft.platformName;
+        DB.adminName=draft.adminName;
+        DB.adminPin="__google_sheets__";
+        gsApplyMeta(res);
+        GS.cacheRole="admin"; GS.cacheStudentId="";
+        GS.partial=false; GS.dataPending=false; GS.pending=false;
+        persistDB();
+      }
       gsSetStatus("online","gsConnectedMsg");
       ui.session={role:"admin"};
       toast(t("setupComplete"));
       go("dashboard");
     }).catch(function(err){
+      if(err&&err.code==="ADMIN_EXISTS"){
+        GS.adminExists=true; gsSaveLocal();
+        ui.adminLoginPin=draft.pin; ui.setupDraft=null;
+      }
       gsSetStatus("failed",(err&&err.message)||t("gsTestFail"));
       ui.loginError=(err&&err.message)||t("gsTestFail");
       render();
     });
   };
   forms.adminLogin=function(f){
-    if(!gsIsConnected()){ localAdminLogin(f); return; }
     var pin=f.pin.value.trim();
+    if(!gsIsConnected()){
+      whenConfigReady(function(){
+        if(gsIsConnected()) forms.adminLogin(f); else localAdminLogin(f);
+      });
+      return;
+    }
     gsSetStatus("syncing","");
-    gsApi("adminLogin",{pin:pin}).then(function(res){
+    gsApi("adminLogin",Object.assign({pin:pin},gsLoginPayload()))
+    .then(function(res){
       ui.adminLoginPin="";
-      GS.token=res.token; GS.role="admin"; GS.studentId="";
-      GS.adminExists=true;
-      gsApplyState(res.state,res.revision,{});
-      GS.pending=false;
-      gsSetStatus("online","");
-      ui.session={role:"admin"}; ui.loginError="";
-      go("dashboard");
+      gsAfterLogin(res,"admin","");
     }).catch(function(err){
+      if(err&&err.code==="SETUP_REQUIRED"){
+        GS.adminExists=false; gsSaveLocal();
+        ui.setupDraft={platformName:platformName(),adminName:"",
+          pin:pin,confirmPin:""};
+      }
       gsSetStatus("failed",(err&&err.message)||t("gsTestFail"));
       ui.loginError=(err&&err.message)||t("gsTestFail");
       render();
     });
   };
   forms.studentLogin=function(f){
-    if(!gsIsConnected()){ localStudentLogin(f); return; }
     var idx=f.index.value.trim(), pin=f.pin.value.trim();
     ui.loginIndex=idx;
+    if(!gsIsConnected()){
+      whenConfigReady(function(){
+        if(gsIsConnected()) forms.studentLogin(f);
+        else localStudentLogin(f);
+      });
+      return;
+    }
     gsSetStatus("syncing","");
-    gsApi("studentLogin",{index:idx,pin:pin}).then(function(res){
+    gsApi("studentLogin",Object.assign({index:idx,pin:pin},
+      gsLoginPayload()))
+    .then(function(res){
       ui.studentLoginPin="";
-      GS.token=res.token; GS.role="student"; GS.studentId=res.studentId;
-      gsApplyState(res.state,res.revision,{preserveLocalAttempts:true});
-      GS.pending=false;
-      gsSetStatus("online","");
-      ui.session={role:"student",studentId:res.studentId};
-      ui.loginError="";
-      go("studentHome");
+      gsAfterLogin(res,"student",res.studentId);
     }).catch(function(err){
       gsSetStatus("failed",(err&&err.message)||t("gsTestFail"));
       ui.loginError=(err&&err.message)||t("gsTestFail");
@@ -9644,7 +10507,13 @@ Object.assign(inputs,{
     });
   };
   forms.registerForm=function(f){
-    if(!gsIsConnected()){ localRegister(f); return; }
+    if(!gsIsConnected()){
+      whenConfigReady(function(){
+        if(gsIsConnected()) forms.registerForm(f);
+        else localRegister(f);
+      });
+      return;
+    }
     var payload={name:f.name.value.trim(),cls:f.cls.value.trim(),
       batch:f.batch.value.trim(),school:f.school.value.trim(),
       district:f.district.value.trim(),city:f.city.value.trim(),
@@ -9656,7 +10525,7 @@ Object.assign(inputs,{
     showBusy("submitting");
     gsApi("register",payload).then(function(res){
       hideBusy();
-      GS.revision=res.revision;
+      if(res.revision!=null&&GS.cacheRole) GS.revision=res.revision;
       gsSetStatus("online","");
       ui.loginError=""; ui.regMessage=t("regReceived");
       render();
@@ -9687,6 +10556,19 @@ Object.assign(inputs,{
   actions.logout=function(){
     if(gsIsConnected()){
       GS.token=""; GS.role=""; GS.studentId="";
+      /* Clear cached central data on logout so the next person on
+         this device cannot inspect it. Repeat visits without logout
+         still reuse the scoped cache for instant rendering. */
+      var lang=DB.lang, platform=DB.platformName, adminName=DB.adminName;
+      DB=freshData(lang);
+      DB.platformName=platform; DB.adminName=adminName;
+      DB.adminPin="__google_sheets__";
+      normalizeDB();
+      persistDB();
+      GS.cacheRole=""; GS.cacheStudentId=""; GS.versions={};
+      GS.partial=false; GS.dataPending=false; GS.stale=false;
+      GS.lazyAdmin=false; GS.loadedCollections={};
+      GS.leaderboardLoaded=false; GS.summary=null;
       gsSaveLocal();
     }
     localLogout();
@@ -9838,64 +10720,22 @@ document.addEventListener("pointercancel",function(){ annotDrawing=null; });
 
 /* ============ init ============ */
 (function(){
-  /* Show the loading overlay immediately, in the saved language, while
-     config + central data load. Static markup in #app covers first paint;
-     this re-renders it with the correct language. */
-  var savedLang="en";
-  try{
-    var rawSaved=store.get(DB_KEY);
-    if(rawSaved){ var parsedSaved=JSON.parse(rawSaved);
-      if(parsedSaved&&L[parsedSaved.lang]) savedLang=parsedSaved.lang; }
-  }catch(e){}
-  DB={lang:savedLang};
-  var appEl=document.getElementById("app");
-  if(appEl) appEl.innerHTML=bootHtml("");
+  /* Instant shell: login/setup renders immediately from the local cache
+     and cached config. data.json revalidates and Google warm-up (ping)
+     run in the background; neither blocks typing or the login button.
+     The static boot markup in #app covers only the first paint before
+     this script runs. */
+  loadCachedConfig();
+  gsLoadLocal();
+  loadDB();
+  ui.loginTab=ENTRY==="student"?"student":"admin";
+  var setupKnown=GS.adminExists!=null||!!DB.adminPin;
+  ui.gsChecking=!setupKnown&&(ENTRY!=="combined"||gsIsConnected());
+  render();
   loadConfig(function(){
-    loadDB();
-    ui.loginTab=ENTRY==="student"?"student":"admin";
-    if(appEl) appEl.innerHTML=bootHtml("");
-    var booted=false, bootError=false;
-    function bootRender(){
-      if(booted) return; booted=true; bootError=false;
-      bootRetryFn=null; bootContinueFn=null;
-      render();
-    }
-    bootContinueFn=bootRender;
-    function startLoad(isRetry){
-      gsInit().then(function(ok){
-        if(booted){
-          /* Late central-data arrival after the fallback: refresh the login
-             screen only if the user has not started typing or signed in. */
-          if(ok&&!ui.session){
-            var typed=false;
-            document.querySelectorAll("#app input").forEach(function(el){
-              if(el.value) typed=true;
-            });
-            if(!typed) render();
-          }
-          return;
-        }
-        if(ok||!gsIsConnected()){ bootRender(); return; }
-        /* Central load failed: plain message + Retry, or Continue with
-           the data already on this device. */
-        bootError=true;
-        if(appEl) appEl.innerHTML=bootHtml(t("loadFailed"));
-      }).catch(function(){
-        if(!booted&&gsIsConnected()){
-          bootError=true;
-          if(appEl) appEl.innerHTML=bootHtml(t("loadFailed"));
-        }else bootRender();
-      });
-    }
-    bootRetryFn=function(restore){
-      bootError=false;
-      if(appEl) appEl.innerHTML=bootHtml("");
-      startLoad(true);
-      if(restore) restore();
-    };
-    /* 12s fallback: never leave the user on the loading screen. If an
-       error with Retry is already showing, let the user choose. */
-    setTimeout(function(){ if(!bootError) bootRender(); },12000);
-    startLoad(false);
+    /* Config may reveal the Google Sheets URL on a first visit. */
+    if(gsIsConnected()) gsInit();
+    else gsClearChecking();
   });
+  if(gsIsConnected()) gsInit();
 })();
