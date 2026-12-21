@@ -10,9 +10,9 @@ en:{
   totalStudents:"Students", totalExams:"Exams", liveNow:"Live now", upcoming:"Upcoming",
   awaitingMarking:"Awaiting marking", publishedResults:"Published results",
   recentAwaiting:"Submissions awaiting marking", viewAll:"View all", noAwaiting:"Nothing is waiting for marking. Well done!",
-  addStudent:"Add student", editStudent:"Edit student", fullName:"Full name", classGrade:"Class / Grade",
+  addStudent:"Add student", editStudent:"Edit student", fullName:"Full name", classGrade:"Grade",
   resetPin:"Reset PIN", newPin:"New PIN", save:"Save", cancel:"Cancel", delete:"Delete", edit:"Edit",
-  searchStudents:"Search by name, index or class…", importCsv:"Import CSV", downloadTemplate:"CSV template",
+  searchStudents:"Search by name, index, grade, batch, district or medium…", importCsv:"Import CSV", downloadTemplate:"CSV template",
   actions:"Actions", confirmDeleteStudent:"Delete this student and their submissions?",
   confirmDeleteExam:"Delete this exam, its questions and all submissions?",
   confirmDeleteQuestion:"Delete this question?", saved:"Saved.", deleted:"Deleted.",
@@ -206,6 +206,21 @@ en:{
   registerSub:"Fill this form. Your teacher will approve it and give you an index number and PIN.",
   school:"School",
   district:"District",
+  gradeLabel:"Grade", selectGrade:"Select grade", selectBatch:"Select batch",
+  selectDistrict:"Select district", allGrades:"All grades",
+  allDistricts:"All districts",
+  medium:"Medium", selectMedium:"Select medium", allMediums:"All mediums",
+  targetMedium:"Target medium",
+  targetMediumHint:"All mediums = every student. Or select one or more mediums — only students registered in those mediums can see and start this.",
+  notForYourMedium:"This is for a different medium. Check with your teacher.",
+  completeProfile:"Complete your profile",
+  completeProfileSub:"Please select your grade, batch, district and medium. This is needed once, so you see the right exams for your medium. Your index number, PIN and results stay the same.",
+  profileBanner:"Please complete your profile (grade, batch, district, medium) to start new exams and the Daily Quiz.",
+  completeNow:"Complete now", doLater:"Do later",
+  profileSaved:"Profile saved. Thank you!",
+  mediumTamil:"Tamil", mediumSinhala:"Sinhala", mediumEnglish:"English",
+  chooseGradeBatchDistrict:"Please select the grade, batch, district and medium.",
+  legacyValue:"Current: {v} — please select",
   city:"City",
   phone:"Phone / WhatsApp",
   submitRegistration:"Submit registration",
@@ -317,7 +332,7 @@ en:{
   showToStudents:"Visible to students",
   hideFromStudents:"Hidden from students",
   overallVisible:"Overall leaderboard visible to students",
-  allClasses:"All classes",
+  allClasses:"All grades",
   allBatches:"All batches",
   yourPosition:"Your position: rank {r} of {n}",
   averagePct:"Average %",
@@ -342,9 +357,9 @@ ta:{
   totalStudents:"மாணவர்கள்", totalExams:"பரீட்சைகள்", liveNow:"தற்போது நடைபெறுபவை", upcoming:"வரவிருப்பவை",
   awaitingMarking:"மதிப்பீட்டுக்காகக் காத்திருப்பவை", publishedResults:"வெளியிடப்பட்ட முடிவுகள்",
   recentAwaiting:"மதிப்பீட்டுக்காகக் காத்திருக்கும் சமர்ப்பிப்புகள்", viewAll:"அனைத்தையும் பார்க்க", noAwaiting:"மதிப்பீட்டுக்காக எதுவும் காத்திருக்கவில்லை. நன்று!",
-  addStudent:"மாணவரைச் சேர்க்க", editStudent:"மாணவர் விபரத்தை மாற்றுக", fullName:"முழுப் பெயர்", classGrade:"வகுப்பு / தரம்",
+  addStudent:"மாணவரைச் சேர்க்க", editStudent:"மாணவர் விபரத்தை மாற்றுக", fullName:"முழுப் பெயர்", classGrade:"தரம்",
   resetPin:"PIN ஐ மீட்டமைக்க", newPin:"புதிய PIN", save:"சேமிக்க", cancel:"இரத்துச் செய்க", delete:"நீக்குக", edit:"மாற்றுக",
-  searchStudents:"பெயர், சுட்டெண் அல்லது வகுப்பால் தேடுக…", importCsv:"CSV இறக்குமதி", downloadTemplate:"CSV கோப்பு வடிவம்",
+  searchStudents:"பெயர், சுட்டெண், தரம், குழு, மாவட்டம் அல்லது மொழி மூலத்தால் தேடுக…", importCsv:"CSV இறக்குமதி", downloadTemplate:"CSV கோப்பு வடிவம்",
   actions:"செயல்கள்", confirmDeleteStudent:"இந்த மாணவரையும் அவரது சமர்ப்பிப்புகளையும் நீக்கவா?",
   confirmDeleteExam:"இந்தப் பரீட்சையையும் அதன் வினாக்களையும் அனைத்துச் சமர்ப்பிப்புகளையும் நீக்கவா?",
   confirmDeleteQuestion:"இந்த வினாவை நீக்கவா?", saved:"சேமிக்கப்பட்டது.", deleted:"நீக்கப்பட்டது.",
@@ -538,6 +553,23 @@ ta:{
   registerSub:"இந்தப் படிவத்தை நிரப்பவும். உங்கள் ஆசிரியர் அங்கீகரித்து சுட்டெண்ணும் PIN உம் வழங்குவார்.",
   school:"பாடசாலை",
   district:"மாவட்டம்",
+  gradeLabel:"தரம்", selectGrade:"தரத்தைத் தெரிவு செய்க",
+  selectBatch:"குழுவைத் தெரிவு செய்க",
+  selectDistrict:"மாவட்டத்தைத் தெரிவு செய்க",
+  allGrades:"அனைத்துத் தரங்களும்", allDistricts:"அனைத்து மாவட்டங்களும்",
+  medium:"மொழி மூலம்", selectMedium:"மொழி மூலத்தைத் தெரிவு செய்க",
+  allMediums:"அனைத்து மொழி மூலங்களும்",
+  targetMedium:"இலக்கு மொழி மூலம்",
+  targetMediumHint:"அனைத்து மொழி மூலங்களும் = எல்லா மாணவர்களும். அல்லது ஒன்று அல்லது அதற்கு மேற்பட்ட மொழி மூலங்களைத் தெரிவு செய்க — அந்த மொழி மூலத்தில் பதிவு செய்த மாணவர்கள் மட்டுமே இதைக் கண்டு ஆரம்பிக்க முடியும்.",
+  notForYourMedium:"இது வேறு மொழி மூலத்திற்கானது. உங்கள் ஆசிரியரிடம் கேட்கவும்.",
+  completeProfile:"உங்கள் விபரத்தை நிறைவு செய்க",
+  completeProfileSub:"உங்கள் தரம், குழு, மாவட்டம் மற்றும் மொழி மூலத்தைத் தெரிவு செய்க. உங்கள் மொழி மூலத்திற்கான சரியான பரீட்சைகளைக் காண இது ஒருமுறை மட்டுமே தேவை. உங்கள் சுட்டெண், PIN மற்றும் முடிவுகள் மாறாது.",
+  profileBanner:"புதிய பரீட்சைகளையும் தினசரி வினாடி வினாவையும் ஆரம்பிக்க உங்கள் விபரத்தை (தரம், குழு, மாவட்டம், மொழி மூலம்) நிறைவு செய்க.",
+  completeNow:"இப்போது நிறைவு செய்க", doLater:"பின்னர் செய்க",
+  profileSaved:"விபரம் சேமிக்கப்பட்டது. நன்றி!",
+  mediumTamil:"தமிழ்", mediumSinhala:"சிங்களம்", mediumEnglish:"ஆங்கிலம்",
+  chooseGradeBatchDistrict:"தரம், குழு, மாவட்டம் மற்றும் மொழி மூலத்தைத் தெரிவு செய்க.",
+  legacyValue:"தற்போதைய மதிப்பு: {v} — தயவுசெய்து தெரிவு செய்க",
   city:"நகரம்",
   phone:"தொலைபேசி / WhatsApp",
   submitRegistration:"பதிவைச் சமர்ப்பிக்க",
@@ -649,7 +681,7 @@ ta:{
   showToStudents:"மாணவர்களுக்குக் காட்டப்படும்",
   hideFromStudents:"மாணவர்களிடமிருந்து மறைக்கப்பட்டது",
   overallVisible:"ஒட்டுமொத்த முன்னணிப் பட்டியல் மாணவர்களுக்குக் காட்டப்படும்",
-  allClasses:"அனைத்து வகுப்புகளும்",
+  allClasses:"அனைத்துத் தரங்களும்",
   allBatches:"அனைத்துக் குழுக்களும்",
   yourPosition:"உங்கள் நிலை: {n} இல் தரவரிசை {r}",
   averagePct:"சராசரி %",
@@ -674,9 +706,9 @@ si:{
   totalStudents:"ශිෂ්‍යයින්", totalExams:"විභාග", liveNow:"දැන් පැවැත්වෙන", upcoming:"ඉදිරි",
   awaitingMarking:"ලකුණු කිරීමට බලා සිටින", publishedResults:"ප්‍රකාශිත ප්‍රතිඵල",
   recentAwaiting:"ලකුණු කිරීමට බලා සිටින ඉදිරිපත් කිරීම්", viewAll:"සියල්ල බලන්න", noAwaiting:"ලකුණු කිරීමට කිසිවක් බලා නොසිටී. හොඳයි!",
-  addStudent:"ශිෂ්‍යයෙකු එක් කරන්න", editStudent:"ශිෂ්‍ය විස්තර සංස්කරණය", fullName:"සම්පූර්ණ නම", classGrade:"පන්තිය / ශ්‍රේණිය",
+  addStudent:"ශිෂ්‍යයෙකු එක් කරන්න", editStudent:"ශිෂ්‍ය විස්තර සංස්කරණය", fullName:"සම්පූර්ණ නම", classGrade:"ශ්‍රේණිය",
   resetPin:"PIN යළි සකසන්න", newPin:"නව PIN", save:"සුරකින්න", cancel:"අවලංගු කරන්න", delete:"මකන්න", edit:"සංස්කරණය",
-  searchStudents:"නම, දර්ශක අංකය හෝ පන්තිය අනුව සොයන්න…", importCsv:"CSV ආනයනය", downloadTemplate:"CSV ගොනු ආකෘතිය",
+  searchStudents:"නම, දර්ශක අංකය, ශ්‍රේණිය, කණ්ඩායම, දිස්ත්‍රික්කය හෝ මාධ්‍යය අනුව සොයන්න…", importCsv:"CSV ආනයනය", downloadTemplate:"CSV ගොනු ආකෘතිය",
   actions:"ක්‍රියා", confirmDeleteStudent:"මෙම ශිෂ්‍යයා සහ ඔහුගේ ඉදිරිපත් කිරීම් මකන්නද?",
   confirmDeleteExam:"මෙම විභාගය, එහි ප්‍රශ්න සහ සියලු ඉදිරිපත් කිරීම් මකන්නද?",
   confirmDeleteQuestion:"මෙම ප්‍රශ්නය මකන්නද?", saved:"සුරැකුණි.", deleted:"මැකුණි.",
@@ -870,6 +902,22 @@ si:{
   registerSub:"මෙම ආකෘතිය පුරවන්න. ඔබේ ගුරුවරයා අනුමත කර දර්ශක අංකයක් සහ PIN එකක් ලබා දේ.",
   school:"පාසල",
   district:"දිස්ත්‍රික්කය",
+  gradeLabel:"ශ්‍රේණිය", selectGrade:"ශ්‍රේණිය තෝරන්න",
+  selectBatch:"කණ්ඩායම තෝරන්න", selectDistrict:"දිස්ත්‍රික්කය තෝරන්න",
+  allGrades:"සියලු ශ්‍රේණි", allDistricts:"සියලු දිස්ත්‍රික්ක",
+  medium:"මාධ්‍යය", selectMedium:"මාධ්‍යය තෝරන්න",
+  allMediums:"සියලු මාධ්‍ය",
+  targetMedium:"ඉලක්ක මාධ්‍යය",
+  targetMediumHint:"සියලු මාධ්‍ය = සෑම ශිෂ්‍යයෙකුම. නැතහොත් මාධ්‍ය එකක් හෝ කිහිපයක් තෝරන්න — එම මාධ්‍යයෙන් ලියාපදිංචි වූ ශිෂ්‍යයින්ට පමණක් මෙය දැක ආරම්භ කළ හැක.",
+  notForYourMedium:"මෙය වෙනත් මාධ්‍යයක් සඳහාය. ඔබේ ගුරුවරයාගෙන් විමසන්න.",
+  completeProfile:"ඔබේ පැතිකඩ සම්පූර්ණ කරන්න",
+  completeProfileSub:"කරුණාකර ඔබේ ශ්‍රේණිය, කණ්ඩායම, දිස්ත්‍රික්කය සහ මාධ්‍යය තෝරන්න. ඔබේ මාධ්‍යයට ගැලපෙන විභාග දැකීමට මෙය එක් වරක් පමණක් අවශ්‍ය වේ. ඔබේ දර්ශක අංකය, PIN එක සහ ප්‍රතිඵල එලෙසම පවතී.",
+  profileBanner:"නව විභාග සහ දෛනික ප්‍රශ්නාවලිය ආරම්භ කිරීමට ඔබේ පැතිකඩ (ශ්‍රේණිය, කණ්ඩායම, දිස්ත්‍රික්කය, මාධ්‍යය) සම්පූර්ණ කරන්න.",
+  completeNow:"දැන් සම්පූර්ණ කරන්න", doLater:"පසුව කරන්න",
+  profileSaved:"පැතිකඩ සුරකින ලදී. ස්තූතියි!",
+  mediumTamil:"දෙමළ", mediumSinhala:"සිංහල", mediumEnglish:"ඉංග්‍රීසි",
+  chooseGradeBatchDistrict:"කරුණාකර ශ්‍රේණිය, කණ්ඩායම, දිස්ත්‍රික්කය සහ මාධ්‍යය තෝරන්න.",
+  legacyValue:"වත්මන් අගය: {v} — කරුණාකර තෝරන්න",
   city:"නගරය",
   phone:"දුරකථන / WhatsApp",
   submitRegistration:"ලියාපදිංචිය ඉදිරිපත් කරන්න",
@@ -981,7 +1029,7 @@ si:{
   showToStudents:"ශිෂ්‍යයින්ට පෙනේ",
   hideFromStudents:"ශිෂ්‍යයින්ගෙන් සඟවා ඇත",
   overallVisible:"සමස්ත ප්‍රමුඛ පුවරුව ශිෂ්‍යයින්ට පෙනේ",
-  allClasses:"සියලු පන්ති",
+  allClasses:"සියලු ශ්‍රේණි",
   allBatches:"සියලු කණ්ඩායම්",
   yourPosition:"ඔබේ ස්ථානය: {n} න් {r} වන ස්ථානය",
   averagePct:"සාමාන්‍ය %",
@@ -1652,6 +1700,238 @@ Object.assign(L.si,{
   loadFailed:"පූරණය කළ නොහැක. ඔබේ සම්බන්ධතාව පරීක්ෂා කර නැවත උත්සාහ කරන්න."
 });
 
+
+/* ============ grade / batch / district (canonical stored values) ============
+   Stored values never change with language: grade "10"-"13", batch
+   "2027"-"2029", district = canonical English name. Labels translate. */
+var GRADES=["10","11","12","13"];
+var BATCHES=["2027","2028","2029"];
+var MEDIUMS=["tamil","sinhala","english"];
+var DISTRICTS=[
+  ["Ampara","அம்பாறை","අම්පාර"],
+  ["Anuradhapura","அனுராதபுரம்","අනුරාධපුරය"],
+  ["Badulla","பதுளை","බදුල්ල"],
+  ["Batticaloa","மட்டக்களப்பு","මඩකලපුව"],
+  ["Colombo","கொழும்பு","කොළඹ"],
+  ["Galle","காலி","ගාල්ල"],
+  ["Gampaha","கம்பஹா","ගම්පහ"],
+  ["Hambantota","அம்பாந்தோட்டை","හම්බන්තොට"],
+  ["Jaffna","யாழ்ப்பாணம்","යාපනය"],
+  ["Kalutara","களுத்துறை","කළුතර"],
+  ["Kandy","கண்டி","මහනුවර"],
+  ["Kegalle","கேகாலை","කෑගල්ල"],
+  ["Kilinochchi","கிளிநொச்சி","කිලිනොච්චිය"],
+  ["Kurunegala","குருணாகல்","කුරුණෑගල"],
+  ["Mannar","மன்னார்","මන්නාරම"],
+  ["Matale","மாத்தளை","මාතලේ"],
+  ["Matara","மாத்தறை","මාතර"],
+  ["Monaragala","மொனராகலை","මොණරාගල"],
+  ["Mullaitivu","முல்லைத்தீவு","මුලතිව්"],
+  ["Nuwara Eliya","நுவரெலியா","නුවරඑළිය"],
+  ["Polonnaruwa","பொலன்னறுவை","පොළොන්නරුව"],
+  ["Puttalam","புத்தளம்","පුත්තලම"],
+  ["Ratnapura","இரத்தினபுரி","රත්නපුරය"],
+  ["Trincomalee","திருகோணமலை","ත්‍රිකුණාමලය"],
+  ["Vavuniya","வவுனியா","වවුනියාව"]
+];
+function normGrade(v){
+  var m=String(v==null?"":v).trim()
+    .match(/^(?:grade|class|தரம்|ශ්‍රේණිය|පන්තිය)?\s*[-:]?\s*(1[0-3])$/i);
+  return m?m[1]:"";
+}
+function looseGrade(v){
+  var m=String(v==null?"":v).match(/(?:^|\D)(1[0-3])(?:\D|$)/);
+  return m?m[1]:"";
+}
+function normBatch(v){
+  var m=String(v==null?"":v).trim()
+    .match(/^(?:batch|குழு|කණ්ඩායම)?\s*[-:]?\s*(202[789])$/i);
+  return m?m[1]:"";
+}
+function looseBatch(v){
+  var m=String(v==null?"":v).match(/(202[789])/);
+  return m?m[1]:"";
+}
+function normDistrict(v){
+  var s=String(v==null?"":v).trim()
+    .replace(/\s+(district|மாவட்டம்|දිස්ත්‍රික්කය)$/i,"");
+  if(!s) return "";
+  var low=s.toLowerCase();
+  var alias={"nuwara-eliya":"Nuwara Eliya","nuwaraeliya":"Nuwara Eliya",
+    "trinco":"Trincomalee","mullaitivu":"Mullaitivu",
+    "kilinochchi":"Kilinochchi"};
+  if(alias[low]) return alias[low];
+  for(var i=0;i<DISTRICTS.length;i++){
+    var d=DISTRICTS[i];
+    if(d[0].toLowerCase()===low||d[1]===s||d[2]===s) return d[0];
+  }
+  return "";
+}
+function districtLabel(v){
+  var canon=normDistrict(v);
+  if(!canon) return String(v==null?"":v);
+  var lang=(typeof DB!=="undefined"&&DB&&DB.lang)||"en";
+  var idx=lang==="ta"?1:lang==="si"?2:0;
+  for(var i=0;i<DISTRICTS.length;i++)
+    if(DISTRICTS[i][0]===canon) return DISTRICTS[i][idx];
+  return canon;
+}
+function normMedium(v){
+  var s=String(v==null?"":v).trim()
+    .replace(/\s+(medium|மூலம்|මාධ්‍යය)$/i,"");
+  var low=s.toLowerCase();
+  if(low==="tamil"||s==="தமிழ்"||s==="දෙමළ") return "tamil";
+  if(low==="sinhala"||s==="சிங்களம்"||s==="සිංහල") return "sinhala";
+  if(low==="english"||s==="ஆங்கிலம்"||s==="ඉංග්‍රීසි") return "english";
+  return "";
+}
+function mediumLabel(v){
+  var m=normMedium(v);
+  if(m==="tamil") return t("mediumTamil");
+  if(m==="sinhala") return t("mediumSinhala");
+  if(m==="english") return t("mediumEnglish");
+  return String(v==null?"":v);
+}
+/* Target mediums: [] = All mediums (existing exams/quizzes default). */
+function cleanTargetMediums(list){
+  var out=[];
+  (Array.isArray(list)?list:[]).forEach(function(m){
+    var n=normMedium(m);
+    if(n&&out.indexOf(n)<0) out.push(n);
+  });
+  return out.length>=3?[]:out;
+}
+function mediumTargetedTo(targetMediums,stu){
+  var list=cleanTargetMediums(targetMediums);
+  if(!list.length) return true;
+  var m=normMedium(stu&&stu.medium);
+  return !!m&&list.indexOf(m)>-1;
+}
+function targetMediumChips(list){
+  var clean=cleanTargetMediums(list);
+  if(!clean.length)
+    return '<span class="chip type">'+esc(t("allMediums"))+'</span>';
+  return clean.map(function(m){
+    return '<span class="chip type">'+esc(mediumLabel(m))+'</span>';
+  }).join(" ");
+}
+function targetMediumPicker(current){
+  var clean=cleanTargetMediums(current);
+  function box(name,value,label,checked){
+    return '<label class="checkrow"><input type="checkbox" name="'+name+
+      '" value="'+esc(value)+'" data-change="targetMediumToggle"'+
+      ' aria-label="'+esc(label)+'"'+(checked?" checked":"")+
+      '><span class="strong">'+esc(label)+'</span></label>';
+  }
+  return '<p class="strong" style="margin-top:8px">'+
+    esc(t("targetMedium"))+'</p><div class="mediumpick">'+
+    box("targetMediumAll","all",t("allMediums"),!clean.length)+
+    MEDIUMS.map(function(m){
+      return box("targetMedium",m,mediumLabel(m),clean.indexOf(m)>-1);
+    }).join("")+'</div><p class="hint">'+esc(t("targetMediumHint"))+'</p>';
+}
+function readTargetMediums(f){
+  var all=f.querySelector('input[name="targetMediumAll"]');
+  if(all&&all.checked) return [];
+  var vals=[].map.call(
+    f.querySelectorAll('input[name="targetMedium"]:checked'),
+    function(x){return x.value;});
+  return cleanTargetMediums(vals);
+}
+function profileComplete(stu){
+  return !!stu&&validGradeBatchDistrictMedium(
+    stu.cls,stu.batch,stu.district,stu.medium);
+}
+function studentLandingView(stu){
+  return profileComplete(stu)?"studentHome":"completeProfileForm";
+}
+function profileBannerHtml(stu){
+  if(!stu||profileComplete(stu)) return "";
+  return '<div class="warnbox" role="status" '+
+    'style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;'+
+    'justify-content:space-between;margin-bottom:14px">'+
+    '<span class="strong">'+esc(t("profileBanner"))+'</span>'+
+    '<button type="button" class="btn small primary" data-action="nav" '+
+    'data-view="completeProfileForm">'+esc(t("completeNow"))+
+    '</button></div>';
+}
+function gradeDisplay(v){ return normGrade(v)||String(v==null?"":v); }
+function batchDisplay(v){ return normBatch(v)||String(v==null?"":v); }
+function validGradeBatchDistrictMedium(cls,batch,district,medium){
+  return GRADES.indexOf(String(cls||""))>-1&&
+    BATCHES.indexOf(String(batch||""))>-1&&
+    DISTRICTS.some(function(d){return d[0]===district;})&&
+    MEDIUMS.indexOf(String(medium||""))>-1;
+}
+/* Map old free-text values to canonical ones where they clearly match.
+   Anything else is kept untouched (legacy) — never deleted or reset. */
+function canonicalizePerson(p){
+  if(!p) return p;
+  var g=normGrade(p.cls); if(g) p.cls=g;
+  var b=normBatch(p.batch); if(b) p.batch=b;
+  var d=normDistrict(p.district); if(d) p.district=d;
+  var m=normMedium(p.medium); if(m) p.medium=m;
+  return p;
+}
+function gbdOptions(values,current,placeholder,labelFn){
+  var cur=String(current==null?"":current);
+  var legacy=cur&&values.indexOf(cur)<0;
+  var html='<option value=""'+(!cur||legacy?" selected":"")+'>'+
+    esc(legacy?t("legacyValue",{v:cur}):placeholder)+'</option>';
+  html+=values.map(function(v){
+    return '<option value="'+esc(v)+'"'+(cur===v?" selected":"")+'>'+
+      esc(labelFn?labelFn(v):v)+'</option>';
+  }).join("");
+  return html;
+}
+function gradeField(current){
+  return '<label class="field"><span>'+esc(t("gradeLabel"))+' *</span>'+
+    '<select name="cls" required aria-label="'+esc(t("gradeLabel"))+'">'+
+    gbdOptions(GRADES,current,t("selectGrade"),
+      function(g){return t("gradeLabel")+" "+g;})+'</select></label>';
+}
+function batchField(current){
+  return '<label class="field"><span>'+esc(t("batch"))+' *</span>'+
+    '<select name="batch" required aria-label="'+esc(t("batch"))+'">'+
+    gbdOptions(BATCHES,current,t("selectBatch"),null)+'</select></label>';
+}
+function districtField(current){
+  return '<label class="field"><span>'+esc(t("district"))+' *</span>'+
+    '<select name="district" required aria-label="'+esc(t("district"))+'">'+
+    gbdOptions(DISTRICTS.map(function(d){return d[0];}),current,
+      t("selectDistrict"),function(v){return districtLabel(v);})+
+    '</select></label>';
+}
+function mediumField(current){
+  return '<label class="field"><span>'+esc(t("medium"))+' *</span>'+
+    '<select name="medium" required aria-label="'+esc(t("medium"))+'">'+
+    gbdOptions(MEDIUMS,current,t("selectMedium"),
+      function(v){return mediumLabel(v);})+'</select></label>';
+}
+function gbdFilter(change,label,values,allLabel,cur,labelFn){
+  return '<label class="field"><span>'+esc(label)+'</span>'+
+    '<select data-change="'+change+'" aria-label="'+esc(label)+'">'+
+    '<option value=""'+(!cur?" selected":"")+'>'+esc(allLabel)+'</option>'+
+    values.map(function(v){
+      return '<option value="'+esc(v)+'"'+(cur===v?" selected":"")+'>'+
+        esc(labelFn?labelFn(v):v)+'</option>';
+    }).join("")+'</select></label>';
+}
+/* Exam/quiz/announcement targeting: exact match, or same grade/batch
+   written differently ("Grade 12" target vs stored "12"). */
+function gradeMatches(target,stored){
+  if(String(target||"").toLowerCase()===String(stored||"").toLowerCase())
+    return true;
+  var a=looseGrade(target), b=looseGrade(stored);
+  return !!a&&a===b;
+}
+function batchMatches(target,stored){
+  if(String(target||"").toLowerCase()===String(stored||"").toLowerCase())
+    return true;
+  var a=looseBatch(target), b=looseBatch(stored);
+  return !!a&&a===b;
+}
+
 /* ============ storage (localStorage + in-memory fallback) ============ */
 var memStore = {};
 var store = {
@@ -1659,11 +1939,11 @@ var store = {
   set:function(k,v){ memStore[k]=v; try{ localStorage.setItem(k,v); return true; }catch(e){ return false; } },
   del:function(k){ delete memStore[k]; try{ localStorage.removeItem(k); }catch(e){} }
 };
-var APP_VERSION = "1.2.0";
+var APP_VERSION = "1.3.0";
 var ENTRY = (typeof window!=="undefined"&&window.ICT_PULSE_ENTRY)||
   (/admin\.html$/i.test(location.pathname)?"admin":"combined");
 var DEFAULT_CONFIG = {
-  app:{name:"ICT Pulse",version:"1.2.0",tagline:"Online Exam Platform"},
+  app:{name:"ICT Pulse",version:"1.3.0",tagline:"Online Exam Platform"},
   googleSheetsWebAppUrl:"",
   settings:{defaultLanguage:"en",leaderboardOverallVisible:true},
   pointsRules:{examPointsPerPercent:1,quizPointsPerCorrect:10,
@@ -1789,6 +2069,14 @@ function normalizeDB(){
   DB.students.forEach(function(st){
     if(!st.batch) st.batch=""; if(!st.school) st.school="";
     if(!st.district) st.district=""; if(!st.city) st.city=""; if(!st.phone) st.phone="";
+    if(!st.medium) st.medium="";
+    canonicalizePerson(st);
+  });
+  DB.registrations.forEach(function(r){
+    if(!r.batch) r.batch=""; if(!r.school) r.school="";
+    if(!r.district) r.district=""; if(!r.city) r.city="";
+    if(!r.medium) r.medium="";
+    canonicalizePerson(r);
   });
   DB.exams.forEach(function(e){
     if(!e.sections) e.sections=[];
@@ -1796,6 +2084,7 @@ function normalizeDB(){
     if(!e.targetClasses) e.targetClasses=[];
     if(!e.targetBatches) e.targetBatches=[];
     if(!e.targetStudentIds) e.targetStudentIds=[];
+    e.targetMediums=cleanTargetMediums(e.targetMediums);
     if(e.shuffleQuestions==null) e.shuffleQuestions=false;
     if(e.shuffleOptions==null) e.shuffleOptions=false;
     if(!e.antiCheat) e.antiCheat={fullscreen:false,blockCopy:false,watermark:false,autoSubmitWarnings:0};
@@ -1806,6 +2095,9 @@ function normalizeDB(){
     if(e.leaderboardVisible==null) e.leaderboardVisible=true;
     if(e.showAnnotations==null) e.showAnnotations=true;
     e.questions.forEach(defaultQuestion);
+  });
+  (DB.dailyQuizzes||[]).forEach(function(q){
+    q.targetMediums=cleanTargetMediums(q.targetMediums);
   });
   DB.bank.forEach(defaultQuestion);
   DB.submissions.forEach(function(sub){
@@ -2288,15 +2580,16 @@ function optionOrderFor(sub,q){
 }
 function examTargetedTo(exam,stu){
   if(!stu) return false;
+  if(!mediumTargetedTo(exam.targetMediums,stu)) return false;
   var has=(exam.targetClasses&&exam.targetClasses.length)||
           (exam.targetBatches&&exam.targetBatches.length)||
           (exam.targetStudentIds&&exam.targetStudentIds.length);
   if(!has) return true;
   if(exam.targetStudentIds.indexOf(stu.id)>-1) return true;
   if(stu.cls&&exam.targetClasses.some(function(c){
-    return c.toLowerCase()===String(stu.cls).toLowerCase(); })) return true;
+    return gradeMatches(c,stu.cls); })) return true;
   if(stu.batch&&exam.targetBatches.some(function(b){
-    return b.toLowerCase()===String(stu.batch).toLowerCase(); })) return true;
+    return batchMatches(b,stu.batch); })) return true;
   return false;
 }
 function latestPayment(examId,studentId){
@@ -2334,8 +2627,8 @@ function fmtCountdown(ms){
 function announcementVisibleTo(a,stu){
   if(a.targetType==="all") return true;
   if(!stu) return false;
-  if(a.targetType==="batch") return String(stu.batch||"").toLowerCase()===String(a.targetValue||"").toLowerCase();
-  if(a.targetType==="class") return String(stu.cls||"").toLowerCase()===String(a.targetValue||"").toLowerCase();
+  if(a.targetType==="batch") return batchMatches(a.targetValue,stu.batch);
+  if(a.targetType==="class") return gradeMatches(a.targetValue,stu.cls);
   if(a.targetType==="exam"){ var e=examById(a.examId);
     return !!e&&examTargetedTo(e,stu); }
   return false;
@@ -2828,6 +3121,7 @@ var ui={view:"login",loginTab:"admin",loginError:"",session:null,regMessage:"",
   lbScope:"exam",lbExamId:null,lbClass:"",lbBatch:"",lbSubject:"",
   pendingQImage:undefined,pendingPaper:undefined,annot:{},annotOpen:{},waExamId:null,printKind:"results"};
 Object.assign(ui,{moreOpen:false,sidebarCollapsed:false,clashOk:false,
+  stuGrade:"",stuBatch:"",stuDistrict:"",stuMedium:"",examMedium:"",
   ttView:"list",ttAnchor:null,ttBatch:"",ttClass:"",ttSubject:"",ttStatus:"",
   bp:null,bpPreview:[],bpShortages:[],bpAddExamId:null});
 var timerInt=null;
@@ -2912,6 +3206,7 @@ function render(){
     else if(ui.view==="quizTake") body=viewQuizTake();
     else if(ui.view==="quizResult") body=viewQuizResult();
     else if(ui.view==="rewards") body=viewRewards();
+    else if(ui.view==="completeProfileForm") body=viewCompleteProfile();
     else if(ui.view==="settings") body=viewSettings();
     else body=viewStudentHome();
   }
@@ -3000,14 +3295,12 @@ function viewLogin(){
       '<label class="field"><span>'+esc(t("fullName"))+' *</span>'+
       '<input type="text" name="name" required aria-label="'+esc(t("fullName"))+'"></label>'+
       '<div class="formgrid">'+
-      '<label class="field"><span>'+esc(t("classGrade"))+'</span>'+
-      '<input type="text" name="cls" aria-label="'+esc(t("classGrade"))+'"></label>'+
-      '<label class="field"><span>'+esc(t("batch"))+'</span>'+
-      '<input type="text" name="batch" aria-label="'+esc(t("batch"))+'"></label>'+
+      gradeField("")+
+      batchField("")+
       '<label class="field"><span>'+esc(t("school"))+'</span>'+
       '<input type="text" name="school" aria-label="'+esc(t("school"))+'"></label>'+
-      '<label class="field"><span>'+esc(t("district"))+'</span>'+
-      '<input type="text" name="district" aria-label="'+esc(t("district"))+'"></label>'+
+      districtField("")+
+      mediumField("")+
       '<label class="field"><span>'+esc(t("city"))+'</span>'+
       '<input type="text" name="city" aria-label="'+esc(t("city"))+'"></label>'+
       '<label class="field"><span>'+esc(t("phone"))+' *</span>'+
@@ -3227,8 +3520,22 @@ function viewAdminDashboard(){
 function studentRows(){
   var q=(ui.search||"").trim().toLowerCase();
   var list=DB.students.filter(function(s){
+    if(ui.stuGrade&&(normGrade(s.cls)||looseGrade(s.cls))!==ui.stuGrade)
+      return false;
+    if(ui.stuBatch&&(normBatch(s.batch)||looseBatch(s.batch))!==ui.stuBatch)
+      return false;
+    if(ui.stuDistrict&&normDistrict(s.district)!==ui.stuDistrict)
+      return false;
+    if(ui.stuMedium&&normMedium(s.medium)!==ui.stuMedium)
+      return false;
     return !q||s.name.toLowerCase().indexOf(q)>-1||s.index.toLowerCase().indexOf(q)>-1||
       (s.cls||"").toLowerCase().indexOf(q)>-1||(s.batch||"").toLowerCase().indexOf(q)>-1||
+      (s.district||"").toLowerCase().indexOf(q)>-1||
+      districtLabel(s.district).toLowerCase().indexOf(q)>-1||
+      (s.medium||"").toLowerCase().indexOf(q)>-1||
+      mediumLabel(s.medium).toLowerCase().indexOf(q)>-1||
+      (s.school||"").toLowerCase().indexOf(q)>-1||
+      (s.city||"").toLowerCase().indexOf(q)>-1||
       (s.phone||"").indexOf(q)>-1; });
   if(!DB.students.length) return '<div class="empty"><div class="big">'+esc(t("noStudents"))+'</div></div>';
   if(!list.length) return '<div class="empty">'+esc(t("noStudentsFound"))+'</div>';
@@ -3236,8 +3543,10 @@ function studentRows(){
     return '<div class="rowitem"><div class="rowmain"><span class="strong">'+esc(s.name)+'</span> '+
       ""+
       '<div class="meta"><span>'+esc(t("indexNumber"))+': '+esc(s.index)+'</span>'+
-      '<span>'+esc(t("classGrade"))+': '+esc(s.cls||"—")+'</span>'+
-      (s.batch?'<span>'+esc(t("batch"))+': '+esc(s.batch)+'</span>':"")+
+      '<span>'+esc(t("gradeLabel"))+': '+esc(gradeDisplay(s.cls)||"—")+'</span>'+
+      (s.batch?'<span>'+esc(t("batch"))+': '+esc(batchDisplay(s.batch))+'</span>':"")+
+      (s.district?'<span>'+esc(t("district"))+': '+esc(districtLabel(s.district))+'</span>':"")+
+      (s.medium?'<span>'+esc(t("medium"))+': '+esc(mediumLabel(s.medium))+'</span>':"")+
       (s.phone?'<span>'+esc(t("phone"))+': '+esc(s.phone)+'</span>':"")+
       (s.school?'<span>'+esc(s.school)+'</span>':"")+'</div></div>'+
       '<div class="rowactions">'+
@@ -3257,16 +3566,54 @@ function registrationRows(){
     return '<div class="rowitem"><div class="rowmain"><span class="strong">'+esc(r.name)+'</span> '+
       ""+
       ' <span class="chip pending">'+esc(t("pendingRegistrations"))+'</span>'+
-      '<div class="meta"><span>'+esc(t("classGrade"))+': '+esc(r.cls||"—")+'</span>'+
-      (r.batch?'<span>'+esc(t("batch"))+': '+esc(r.batch)+'</span>':"")+
+      '<div class="meta"><span>'+esc(t("gradeLabel"))+': '+esc(gradeDisplay(r.cls)||"—")+'</span>'+
+      (r.batch?'<span>'+esc(t("batch"))+': '+esc(batchDisplay(r.batch))+'</span>':"")+
       (r.school?'<span>'+esc(t("school"))+': '+esc(r.school)+'</span>':"")+
-      (r.district?'<span>'+esc(r.district)+(r.city?" / "+esc(r.city):"")+'</span>':"")+
+      (r.district?'<span>'+esc(t("district"))+': '+esc(districtLabel(r.district))+
+        (r.city?" / "+esc(r.city):"")+'</span>':"")+
+      (r.medium?'<span>'+esc(t("medium"))+': '+esc(mediumLabel(r.medium))+'</span>':"")+
       '<span>'+esc(t("phone"))+': '+esc(r.phone||"—")+'</span></div></div>'+
       '<div class="rowactions">'+
+      '<button type="button" class="btn small" data-action="editReg" data-id="'+r.id+'">'+esc(t("edit"))+'</button>'+
       '<button type="button" class="btn small primary" data-action="approveReg" data-id="'+r.id+'">'+esc(t("approve"))+'</button>'+
       '<button type="button" class="btn small danger" data-action="rejectReg" data-id="'+r.id+'">'+esc(t("reject"))+'</button>'+
       '</div></div>';
   }).join("");
+}
+function regEditModal(r,mode){
+  openModal('<h2>'+esc(t("edit"))+' — '+esc(r.name)+'</h2>'+
+    '<p class="muted small">'+esc(t("phone"))+': '+esc(r.phone||"—")+
+    (r.school?' · '+esc(t("school"))+': '+esc(r.school):"")+
+    (r.city?' · '+esc(t("city"))+': '+esc(r.city):"")+'</p>'+
+    '<form data-form="regEditForm" data-id="'+r.id+'" data-mode="'+mode+'">'+
+    '<div class="formgrid">'+gradeField(r.cls||"")+batchField(r.batch||"")+
+    districtField(r.district||"")+mediumField(r.medium||"")+'</div>'+
+    '<div class="actions"><button type="button" class="btn" '+
+    'data-action="closeModal">'+esc(t("cancel"))+'</button>'+
+    '<button type="submit" class="btn primary">'+
+    esc(mode==="approve"?t("approve"):t("save"))+'</button></div></form>');
+}
+function approveRegistration(r){
+  canonicalizePerson(r);
+  var maxIndex=1000;
+  DB.students.forEach(function(st){
+    var n=parseInt(st.index,10);
+    if(!isNaN(n)&&n>maxIndex) maxIndex=n;
+  });
+  var index=String(maxIndex+1);
+  while(DB.students.some(function(st){return st.index===index;}))
+    index=String(+index+1);
+  var pin=String(Math.floor(1000+Math.random()*9000));
+  DB.students.push({id:uid(),index:index,name:r.name,cls:r.cls||"",
+    batch:r.batch||"",school:r.school||"",district:r.district||"",
+    medium:r.medium||"",
+    city:r.city||"",phone:r.phone||"",pin:pin});
+  r.status="approved"; r.assignedIndex=index;
+  saveDB(); render();
+  openModal('<h2>'+esc(t("approve"))+'</h2><p class="strong">'+
+    esc(t("regApprovedInfo",{index:index,pin:pin}))+'</p>'+
+    '<div class="actions"><button type="button" class="btn primary" '+
+    'data-action="closeModal">'+esc(t("close"))+'</button></div>');
 }
 function viewStudents(){
   return '<main class="wrap">'+pageHead(t("students"))+
@@ -3281,6 +3628,16 @@ function viewStudents(){
       '<input type="file" accept=".csv,text/csv" data-change="importStudents" class="hidden"></label>'+
     '<button type="button" class="btn primary" data-action="newStudent">'+esc(t("addStudent"))+'</button>'+
     '</div></div>'+
+  '<div class="filtergrid">'+
+    gbdFilter("stuGrade",t("gradeLabel"),GRADES,t("allGrades"),ui.stuGrade,
+      function(g){return t("gradeLabel")+" "+g;})+
+    gbdFilter("stuBatch",t("batch"),BATCHES,t("allBatches"),ui.stuBatch,null)+
+    gbdFilter("stuDistrict",t("district"),
+      DISTRICTS.map(function(d){return d[0];}),t("allDistricts"),
+      ui.stuDistrict,function(v){return districtLabel(v);})+
+    gbdFilter("stuMedium",t("medium"),MEDIUMS,t("allMediums"),ui.stuMedium,
+      function(v){return mediumLabel(v);})+
+  '</div>'+
   '<section class="card" id="studentList">'+studentRows()+'</section></main>';
 }
 function viewStudentForm(){
@@ -3290,18 +3647,16 @@ function viewStudentForm(){
   '<form data-form="studentForm"><div class="formgrid">'+
     '<label class="field"><span>'+esc(t("indexNumber"))+' *</span>'+
       '<input type="text" name="index" required aria-label="'+esc(t("indexNumber"))+'" value="'+esc(s?s.index:"")+'"></label>'+
-    '<label class="field"><span>'+esc(t("classGrade"))+'</span>'+
-      '<input type="text" name="cls" aria-label="'+esc(t("classGrade"))+'" value="'+esc(s?s.cls:"")+'"></label>'+
+    gradeField(s?s.cls:"")+
     '<label class="field full"><span>'+esc(t("fullName"))+' *</span>'+
       '<input type="text" name="name" required aria-label="'+esc(t("fullName"))+'" value="'+esc(s?s.name:"")+'"></label>'+
-    '<label class="field"><span>'+esc(t("batch"))+'</span>'+
-      '<input type="text" name="batch" aria-label="'+esc(t("batch"))+'" value="'+esc(s?s.batch||"":"")+'"></label>'+
+    batchField(s?(s.batch||""):"")+
     '<label class="field"><span>'+esc(t("phone"))+'</span>'+
       '<input type="tel" name="phone" aria-label="'+esc(t("phone"))+'" value="'+esc(s?s.phone||"":"")+'"></label>'+
     '<label class="field"><span>'+esc(t("school"))+'</span>'+
       '<input type="text" name="school" aria-label="'+esc(t("school"))+'" value="'+esc(s?s.school||"":"")+'"></label>'+
-    '<label class="field"><span>'+esc(t("district"))+'</span>'+
-      '<input type="text" name="district" aria-label="'+esc(t("district"))+'" value="'+esc(s?s.district||"":"")+'"></label>'+
+    districtField(s?(s.district||""):"")+
+    mediumField(s?(s.medium||""):"")+
     '<label class="field"><span>'+esc(t("city"))+'</span>'+
       '<input type="text" name="city" aria-label="'+esc(t("city"))+'" value="'+esc(s?s.city||"":"")+'"></label>'+
     (s?"":'<label class="field full"><span>'+esc(t("pin"))+' *</span>'+
@@ -3322,7 +3677,10 @@ function examMetaLine(e){
     '<span>'+esc(t("totalMarks"))+': '+totalMarks(e)+'</span></div>';
 }
 function viewExams(){
-  var rows=DB.exams.map(function(e){
+  var rows=DB.exams.filter(function(e){
+    return !ui.examMedium||
+      mediumTargetedTo(e.targetMediums,{medium:ui.examMedium});
+  }).map(function(e){
     var subs=DB.submissions.filter(function(s){return s.examId===e.id;});
     var aw=subs.filter(function(s){return s.status==="submitted";}).length;
     var pub=subs.filter(function(s){return s.status==="published";}).length;
@@ -3331,6 +3689,7 @@ function viewExams(){
       phaseChip(e)+' '+""+' '+
       (e.fee>0?'<span class="chip paid">LKR '+esc(String(e.fee))+'</span>'
               :'<span class="chip free">'+esc(t("freeExam"))+'</span>')+
+      ' '+targetMediumChips(e.targetMediums)+
       examMetaLine(e)+
       '<div class="meta"><span>'+esc(t("awaitingCount",{n:aw}))+'</span><span>'+esc(t("publishedCount",{n:pub}))+'</span>'+
       (e.sections.length?'<span>'+esc(t("sections"))+': '+e.sections.length+'</span>':"")+
@@ -3350,7 +3709,10 @@ function viewExams(){
       '</div></div>';
   }).join("");
   return '<main class="wrap">'+pageHead(t("exams"))+
-  '<div class="toolbar"><span></span><button type="button" class="btn primary" data-action="newExam">'+esc(t("newExam"))+'</button></div>'+
+  '<div class="toolbar"><div class="group" style="flex:1 1 220px;max-width:340px">'+
+    gbdFilter("examMedium",t("targetMedium"),MEDIUMS,t("allMediums"),
+      ui.examMedium,function(v){return mediumLabel(v);})+'</div>'+
+  '<button type="button" class="btn primary" data-action="newExam">'+esc(t("newExam"))+'</button></div>'+
   '<section class="card">'+(rows||'<div class="empty"><div class="big">'+esc(t("noExams"))+'</div></div>')+'</section></main>';
 }
 function sectionRow(sec){
@@ -3444,6 +3806,7 @@ function viewExamForm(){
       (e?esc(e.targetBatches.join(", ")):"")+'"></label>'+
   '</div>'+
   '<p class="hint">'+esc(t("targetHint"))+'</p>'+
+  targetMediumPicker(e?e.targetMediums:[])+
   '<p class="strong" style="margin-top:8px">'+esc(t("targetStudents"))+'</p>'+
   '<div style="max-height:190px;overflow:auto;border:1px solid var(--line);border-radius:11px;padding:8px 12px;margin-bottom:14px">'+
     (targetBoxes||'<span class="muted">'+esc(t("noStudents"))+'</span>')+'</div>'+
@@ -4146,7 +4509,10 @@ function viewResults(){
       (r.rank?'<span class="chip type">'+esc(t("rank"))+' '+r.rank+'</span> ':"")+
       '<span class="strong">'+esc(stu.name)+'</span> '+subStatusChip(r.sub)+
       '<div class="meta"><span>'+esc(t("indexNumber"))+': '+esc(stu.index)+'</span>'+
-      '<span>'+esc(stu.cls||"")+'</span>'+
+      (stu.cls?'<span>'+esc(t("gradeLabel"))+' '+esc(gradeDisplay(stu.cls))+'</span>':"")+
+      (stu.batch?'<span>'+esc(t("batch"))+' '+esc(batchDisplay(stu.batch))+'</span>':"")+
+      (stu.district?'<span>'+esc(districtLabel(stu.district))+'</span>':"")+
+      (stu.medium?'<span>'+esc(mediumLabel(stu.medium))+'</span>':"")+
       (isPub?'<span>'+esc(t("totalScore"))+': '+total+'/'+tot+'</span><span>'+pct+'%</span>'+
         '<span>'+esc(t("grade"))+' '+gradeOf(pct)+'</span>'+
         '<span class="chip '+(pct>=ex.pass?"pass":"fail")+'">'+esc(pct>=ex.pass?t("pass"):t("fail"))+'</span>'
@@ -4361,7 +4727,9 @@ function viewLeaderboard(){
       : ui.lbScope==="season"
         ? sel("lbSeason",t("season"),seasonOptions,"",ui.lbSeasonId)
         : sel("lbSubject",t("subject"),subjects,t("allSubjects"),ui.lbSubject))+
-    sel("lbClass",t("classGrade"),classes,t("allClasses"),ui.lbClass)+
+    sel("lbClass",t("gradeLabel"),classes.map(function(v){
+      return [v,GRADES.indexOf(v)>-1?t("gradeLabel")+" "+v:v]; }),
+      t("allGrades"),ui.lbClass)+
     sel("lbBatch",t("batch"),batches,t("allBatches"),ui.lbBatch)+
   '</div>'+
   (admin&&ui.lbScope!=="season"?
@@ -4558,8 +4926,11 @@ function viewProgress(){
   var data=studentId?studentProgressData(studentId):{entries:[],weak:[]};
   var head='<main class="wrap">'+pageHead(
       admin?t("progressLbl")+" — "+(stu?stu.name:""):t("myProgress"),
-      stu?(t("indexNumber")+": "+stu.index+" · "+(stu.cls||"")+
-           (stu.batch?" · "+stu.batch:"")):"")+
+      stu?(t("indexNumber")+": "+stu.index+
+           (stu.cls?" · "+t("gradeLabel")+" "+gradeDisplay(stu.cls):"")+
+           (stu.batch?" · "+t("batch")+" "+batchDisplay(stu.batch):"")+
+           (stu.district?" · "+districtLabel(stu.district):"")+
+           (stu.medium?" · "+mediumLabel(stu.medium):"")):"")+
     (admin?'<div class="toolbar"><label class="field" style="margin:0;min-width:min(420px,100%)"><span>'+
       esc(t("student"))+'</span>'+
       '<select data-change="progressStudent" aria-label="'+esc(t("student"))+'">'+
@@ -4725,7 +5096,8 @@ function studentExamCard(e){
   else if(phase==="closed"&&!latest) note='<span class="chip closed">'+esc(t("examClosedMsg"))+'</span>';
   return '<div class="rowitem"><div class="rowmain"><span class="strong">'+esc(e.title)+'</span> '+
     phaseChip(e)+' '+""+' '+
-    paymentChip(e,ui.session.studentId)+
+    paymentChip(e,ui.session.studentId)+' '+
+    targetMediumChips(e.targetMediums)+
     examMetaLine(e)+
     (locked?'<div class="meta"><span>'+esc(t("lockedPaid"))+'</span></div>':"")+
     (note?'<div style="margin-top:7px">'+note+'</div>':"")+'</div>'+
@@ -4768,9 +5140,12 @@ function viewMyExams(){
     esc(fmtTime(nextExam.start))+' – '+esc(fmtTime(nextExam.end))+'</span></div></div>'
     :"";
   return '<main class="wrap">'+pageHead(t("hello",{name:stu?stu.name:""}),
-      stu?(t("indexNumber")+": "+stu.index+" · "+(stu.cls||"")+
-           (stu.batch?" · "+stu.batch:"")):"")+
-    notices+countdown+
+      stu?(t("indexNumber")+": "+stu.index+
+           (stu.cls?" · "+t("gradeLabel")+" "+gradeDisplay(stu.cls):"")+
+           (stu.batch?" · "+t("batch")+" "+batchDisplay(stu.batch):"")+
+           (stu.district?" · "+districtLabel(stu.district):"")+
+           (stu.medium?" · "+mediumLabel(stu.medium):"")):"")+
+    profileBannerHtml(stu)+notices+countdown+
     section(t("availableNow"),live,t("noLive"))+
     section(t("upcoming"),upcoming,t("noUpcoming"))+
     section(t("completed"),completed,t("noCompleted"))+'</main>';
@@ -4793,6 +5168,14 @@ function startCountdown(){
 }
 function viewInstructions(){
   var e=examById(ui.examId); if(!e) return viewMyExams();
+  var stuI=studentById(ui.session.studentId);
+  if(!mediumTargetedTo(e.targetMediums,stuI)){
+    return '<main class="wrap">'+pageHead(e.title)+
+      '<section class="card" style="max-width:640px">'+
+      '<div class="warnbox">'+esc(t("notForYourMedium"))+'</div>'+
+      '<button type="button" class="btn primary" data-action="nav" '+
+      'data-view="myExams">'+esc(t("back"))+'</button></section></main>';
+  }
   var done=mySubs(e.id).filter(function(s){return s.status!=="inprogress";}).length;
   var payStatus=paymentStatusFor(e,ui.session.studentId);
   var locked=e.fee>0&&payStatus!=="approved";
@@ -5279,15 +5662,17 @@ function makePdfBlob(ex){
 /* ============ exports / imports ============ */
 function exportResultsCsv(ex){
   var rows=resultRows(ex), tot=totalMarks(ex);
-  var head=[t("rank"),t("student"),t("indexNumber"),t("classLabel"),t("totalScore"),t("totalMarks"),
+  var head=[t("rank"),t("student"),t("indexNumber"),t("gradeLabel"),t("batch"),
+    t("district"),t("medium"),t("totalScore"),t("totalMarks"),
     t("percentage"),t("grade"),t("pass")+"/"+t("fail"),t("resultStatus")];
   var lines=[head.map(csvCell).join(",")];
   rows.forEach(function(r){
     var stu=studentById(r.sub.studentId); if(!stu) return;
     var isPub=r.sub.status==="published";
     var total=subTotal(ex,r.sub), pct=tot?Math.round(total/tot*100):0;
-    lines.push([r.rank||"",stu.name,stu.index,stu.cls||"",
-      isPub?total:"",tot,isPub?pct+"%":"",isPub?gradeOf(pct):"",
+    lines.push([r.rank||"",stu.name,stu.index,gradeDisplay(stu.cls),
+      batchDisplay(stu.batch),districtLabel(stu.district),
+      mediumLabel(stu.medium),isPub?total:"",tot,isPub?pct+"%":"",isPub?gradeOf(pct):"",
       isPub?(pct>=ex.pass?t("pass"):t("fail")):"",
       isPub?t("statusPublished"):t("awaitingChip")].map(csvCell).join(","));
   });
@@ -5430,7 +5815,8 @@ function activeNavView(){
     quizTake:"dailyQuiz",quizResult:"dailyQuiz",
     importPreview:"exams",noticeForm:"notices",markingDetail:"marking",
     printReport:(ui.printKind==="leaderboard"?"leaderboard":"results"),
-    instructions:"myExams",takeExam:"myExams",myResult:"myExams",payExam:"myExams"};
+    instructions:"myExams",takeExam:"myExams",myResult:"myExams",payExam:"myExams",
+    completeProfileForm:"studentHome"};
   return map[ui.view]||ui.view;
 }
 function bottomItems(){
@@ -5578,11 +5964,13 @@ function ttFilteredExams(){
     if(ui.ttStatus&&examPhase(e)!==ui.ttStatus) return false;
     if(ui.ttClass){
       var cls=examClassLabels(e);
-      if(cls.length&&cls.indexOf(ui.ttClass)<0) return false;
+      if(cls.length&&!cls.some(function(c){
+        return gradeMatches(c,ui.ttClass); })) return false;
     }
     if(ui.ttBatch){
       var bat=examBatchLabels(e);
-      if(bat.length&&bat.indexOf(ui.ttBatch)<0) return false;
+      if(bat.length&&!bat.some(function(b){
+        return batchMatches(b,ui.ttBatch); })) return false;
     }
     return true;
   }).sort(function(a,b){
@@ -5618,7 +6006,9 @@ function ttCard(e,clashes){
     countdown='<span class="chip upcoming" data-tt-countdown="'+startTs+'">'+
       esc(t("startsInShort",{time:fmtCountdown(startTs-Date.now())}))+'</span>';
   }
-  var audience=[].concat(examClassLabels(e),examBatchLabels(e)).join(" · ");
+  var audience=[].concat(examClassLabels(e),examBatchLabels(e),
+    cleanTargetMediums(e.targetMediums).map(function(m){
+      return mediumLabel(m); })).join(" · ");
   return '<article class="tt-card'+(phase==="live"?" live-card":"")+
     (clashes&&clashes[e.id]?" clash-card":"")+'">'+
     '<button type="button" class="tt-title" '+titleAction+'>'+esc(e.title)+'</button>'+
@@ -5659,7 +6049,9 @@ function ttFilterBar(){
   return '<div class="toolbar"><div class="group" style="flex:1 1 300px">'+seg+'</div></div>'+
     '<div class="filtergrid">'+
     sel("ttBatch",t("batch"),batches,t("allBatches"),ui.ttBatch)+
-    sel("ttClass",t("classGrade"),classes,t("allClasses"),ui.ttClass)+
+    sel("ttClass",t("gradeLabel"),classes,t("allGrades"),ui.ttClass,
+        classes.map(function(v){
+          return GRADES.indexOf(v)>-1?t("gradeLabel")+" "+v:v; }))+
     sel("ttSubject",t("subject"),subjects,t("allSubjects"),ui.ttSubject)+
     sel("ttStatus",t("status"),["live","upcoming","draft","closed"],
         t("allStatuses"),ui.ttStatus,
@@ -5798,6 +6190,24 @@ function viewStudentModel(){
     (blocks||'<section class="card"><div class="empty"><div class="big">'+
       esc(t("noModelAnswers"))+'</div></div></section>')+'</main>';
 }
+function viewCompleteProfile(){
+  var stu=studentById(ui.session.studentId);
+  if(!stu) return viewStudentHome();
+  canonicalizePerson(stu);
+  return '<main class="wrap">'+
+    pageHead(t("completeProfile"),t("completeProfileSub"))+
+    '<section class="card" style="max-width:640px">'+errBox()+
+    '<p class="strong" style="margin-bottom:12px">'+esc(stu.name)+
+    ' · '+esc(t("indexNumber"))+': '+esc(stu.index)+'</p>'+
+    '<form data-form="completeProfileForm"><div class="formgrid">'+
+    gradeField(stu.cls||"")+batchField(stu.batch||"")+
+    districtField(stu.district||"")+mediumField(stu.medium||"")+
+    '</div><div class="rowactions" style="margin-top:6px">'+
+    '<button type="submit" class="btn primary">'+esc(t("save"))+'</button>'+
+    '<button type="button" class="btn" data-action="nav" '+
+    'data-view="studentHome">'+esc(t("doLater"))+'</button>'+
+    '</div></form></section></main>';
+}
 function viewStudentHome(){
   var stu=studentById(ui.session.studentId);
   var visible=DB.exams.filter(function(e){
@@ -5835,11 +6245,14 @@ function viewStudentHome(){
     return '<button type="button" class="quickbtn" data-action="nav" data-view="'+view+'">'+
       icon(icn)+'<span>'+esc(t(label))+'</span></button>';
   }
-  return '<main class="wrap">'+
+  return '<main class="wrap">'+profileBannerHtml(stu)+
     '<div class="hero"><h1>'+esc(t("hello",{name:stu?stu.name:""}))+'</h1>'+
       '<p class="hero-sub">'+esc(t("studentHeroSub"))+
       (stu?' · '+esc(t("indexNumber"))+': '+esc(stu.index)+
-        (stu.cls?' · '+esc(stu.cls):"")+(stu.batch?' · '+esc(stu.batch):""):"")+'</p>'+
+        (stu.cls?' · '+esc(t("gradeLabel"))+' '+esc(gradeDisplay(stu.cls)):"")+
+        (stu.batch?' · '+esc(t("batch"))+' '+esc(batchDisplay(stu.batch)):"")+
+        (stu.district?' · '+esc(districtLabel(stu.district)):"")+
+        (stu.medium?' · '+esc(mediumLabel(stu.medium)):""):"")+'</p>'+
       '<div class="hero-chips">'+
         '<button type="button" class="hero-chip" data-action="nav" data-view="rewards">'+
           icon("medal")+pts+' '+esc(t("seasonPoints"))+'</button>'+
@@ -6190,7 +6603,8 @@ var actions={
       '<button type="submit" class="btn primary">'+esc(t("save"))+'</button></div></form>');
   },
   studentTemplate:function(){
-    downloadBlob(new Blob(["index,name,class,pin\r\n"],
+    downloadBlob(new Blob(
+      ["index,name,grade,batch,district,medium,school,city,phone,pin\r\n"],
       {type:"text/csv;charset=utf-8"}),"students-template.csv");
     toast(t("templateReady"));
   },
@@ -6315,12 +6729,14 @@ var actions={
     if(ui.lbScope==="season"){
       var season=seasonById(ui.lbSeasonId);
       var srows=season?seasonRows(season.id,{cls:ui.lbClass,batch:ui.lbBatch}):[];
-      var shead=[t("rank"),t("student"),t("indexNumber"),t("classLabel"),t("batch"),
-        t("seasonPoints"),t("season")];
+      var shead=[t("rank"),t("student"),t("indexNumber"),t("gradeLabel"),t("batch"),
+        t("district"),t("medium"),t("seasonPoints"),t("season")];
       var slines=[shead.map(csvCell).join(",")];
       srows.forEach(function(r){
-        slines.push([r.rank,r.student.name,r.student.index,r.student.cls||"",
-          r.student.batch||"",r.points,season?season.name:""]
+        slines.push([r.rank,r.student.name,r.student.index,
+          gradeDisplay(r.student.cls),batchDisplay(r.student.batch),
+          districtLabel(r.student.district),mediumLabel(r.student.medium),
+          r.points,season?season.name:""]
           .map(csvCell).join(","));
       });
       downloadBlob(new Blob(["\ufeff"+slines.join("\r\n")],
@@ -6329,12 +6745,14 @@ var actions={
     }
     var rows=leaderboardData(ui.lbScope,ui.lbExamId,
       {cls:ui.lbClass,batch:ui.lbBatch,subject:ui.lbSubject});
-    var head=[t("rank"),t("student"),t("indexNumber"),t("classLabel"),t("batch"),
-      t("totalScore"),t("totalMarks"),t("percentage"),t("grade"),t("exams")];
+    var head=[t("rank"),t("student"),t("indexNumber"),t("gradeLabel"),t("batch"),
+      t("district"),t("medium"),t("totalScore"),t("totalMarks"),t("percentage"),t("grade"),t("exams")];
     var lines=[head.map(csvCell).join(",")];
     rows.forEach(function(r){
-      lines.push([r.rank,r.student.name,r.student.index,r.student.cls||"",
-        r.student.batch||"",r.marks,r.max,r.pct+"%",r.grade,r.exams]
+      lines.push([r.rank,r.student.name,r.student.index,
+        gradeDisplay(r.student.cls),batchDisplay(r.student.batch),
+        districtLabel(r.student.district),mediumLabel(r.student.medium),
+        r.marks,r.max,r.pct+"%",r.grade,r.exams]
         .map(csvCell).join(","));
     });
     downloadBlob(new Blob(["\ufeff"+lines.join("\r\n")],
@@ -6415,7 +6833,12 @@ var actions={
   confirmStart:function(){
     var e=examById(ui.examId); if(!e) return;
     var stu=studentById(ui.session.studentId);
-    if(!examTargetedTo(e,stu)){ ui.formError=t("examClosedMsg"); render(); return; }
+    if(!profileComplete(stu)){ go("completeProfileForm"); return; }
+    if(!examTargetedTo(e,stu)){
+      ui.formError=mediumTargetedTo(e.targetMediums,stu)
+        ?t("examClosedMsg"):t("notForYourMedium");
+      render(); return;
+    }
     if(e.fee>0&&paymentStatusFor(e,ui.session.studentId)!=="approved"){
       go("payExam",{payExamId:e.id}); return; }
     if(e.accessCodeRequired&&typeof gsIsConnected==="function"&&gsIsConnected()&&
@@ -6526,24 +6949,18 @@ var actions={
     var r=DB.registrations.find(function(x){
       return x.id===el.getAttribute("data-id"); });
     if(!r||r.status!=="pending") return;
-    var maxIndex=1000;
-    DB.students.forEach(function(st){
-      var n=parseInt(st.index,10);
-      if(!isNaN(n)&&n>maxIndex) maxIndex=n;
-    });
-    var index=String(maxIndex+1);
-    while(DB.students.some(function(st){return st.index===index;}))
-      index=String(+index+1);
-    var pin=String(Math.floor(1000+Math.random()*9000));
-    DB.students.push({id:uid(),index:index,name:r.name,cls:r.cls||"",
-      batch:r.batch||"",school:r.school||"",district:r.district||"",
-      city:r.city||"",phone:r.phone||"",pin:pin});
-    r.status="approved"; r.assignedIndex=index;
-    saveDB(); render();
-    openModal('<h2>'+esc(t("approve"))+'</h2><p class="strong">'+
-      esc(t("regApprovedInfo",{index:index,pin:pin}))+'</p>'+
-      '<div class="actions"><button type="button" class="btn primary" '+
-      'data-action="closeModal">'+esc(t("close"))+'</button></div>');
+    canonicalizePerson(r);
+    if(!validGradeBatchDistrictMedium(r.cls,r.batch,r.district,r.medium)){
+      regEditModal(r,"approve"); return;
+    }
+    approveRegistration(r);
+  },
+  editReg:function(el){
+    var r=DB.registrations.find(function(x){
+      return x.id===el.getAttribute("data-id"); });
+    if(!r||r.status!=="pending") return;
+    canonicalizePerson(r);
+    regEditModal(r,"edit");
   },
   rejectReg:function(el){
     var r=DB.registrations.find(function(x){
@@ -6660,6 +7077,11 @@ var actions={
     },true);
   },
   openPayExam:function(el){
+    var e=examById(el.getAttribute("data-id"));
+    var stu=studentById(ui.session.studentId);
+    if(e&&!mediumTargetedTo(e.targetMediums,stu)){
+      toast(t("notForYourMedium")); return;
+    }
     go("payExam",{payExamId:el.getAttribute("data-id")}); },
   toggleModel:function(el){
     var e=examById(el.getAttribute("data-id")); if(!e) return;
@@ -6762,17 +7184,22 @@ var forms={
     var stu=DB.students.find(function(s){return s.index.toLowerCase()===idx.toLowerCase();});
     if(!stu){ ui.loginError=t("studentNotFound"); render(); return; }
     if(stu.pin!==pin){ ui.loginError=t("wrongStudentPin"); render(); return; }
-    ui.studentLoginPin=""; ui.session={role:"student",studentId:stu.id}; ui.loginError=""; go("studentHome");
+    ui.studentLoginPin=""; ui.session={role:"student",studentId:stu.id};
+    ui.loginError=""; go(studentLandingView(stu));
   },
   studentForm:function(f){
-    var index=f.index.value.trim(), name=f.name.value.trim(), cls=f.cls.value.trim();
+    var index=f.index.value.trim(), name=f.name.value.trim(), cls=f.cls.value;
     if(!index||!name){ ui.formError=t("fillAll"); render(); return; }
+    if(!validGradeBatchDistrictMedium(cls,f.batch.value,f.district.value,
+        f.medium.value)){
+      ui.formError=t("chooseGradeBatchDistrict"); render(); return;
+    }
     var dup=DB.students.some(function(s){
       return s.index.toLowerCase()===index.toLowerCase()&&s.id!==ui.studentId; });
     if(dup){ ui.formError=t("indexExists"); render(); return; }
-    var extra={batch:f.batch.value.trim(),phone:f.phone.value.trim(),
-      school:f.school.value.trim(),district:f.district.value.trim(),
-      city:f.city.value.trim()};
+    var extra={batch:f.batch.value,phone:f.phone.value.trim(),
+      school:f.school.value.trim(),district:f.district.value,
+      medium:f.medium.value,city:f.city.value.trim()};
     if(ui.studentId){
       var s=studentById(ui.studentId); s.index=index; s.name=name; s.cls=cls;
       Object.assign(s,extra);
@@ -6822,6 +7249,7 @@ var forms={
       targetClasses:csvList(f.targetClasses.value),
       targetBatches:csvList(f.targetBatches.value),
       targetStudentIds:targetStudentIds,
+      targetMediums:readTargetMediums(f),
       shuffleQuestions:!!f.shuffleQuestions.checked,
       shuffleOptions:!!f.shuffleOptions.checked,
       antiCheat:{fullscreen:!!f.acFullscreen.checked,
@@ -7008,17 +7436,56 @@ var forms={
     if(!/^\d{4,6}$/.test(next)){ ui.formError=t("pinMustBeDigits"); render(); return; }
     DB.adminPin=next; saveDB(); toast(t("pinChanged")); render();
   },
+  completeProfileForm:function(f){
+    var stu=studentById(ui.session.studentId);
+    if(!stu) return;
+    var cls=f.cls.value, batch=f.batch.value,
+      district=f.district.value, medium=f.medium.value;
+    if(!validGradeBatchDistrictMedium(cls,batch,district,medium)){
+      ui.formError=t("chooseGradeBatchDistrict"); render(); return;
+    }
+    stu.cls=cls; stu.batch=batch; stu.district=district; stu.medium=medium;
+    saveDB(); toast(t("profileSaved")); go("studentHome");
+    /* Google Sheets: push the profile, then pull so exams targeted to
+       the student's medium appear without re-login. */
+    if(typeof gsPush==="function"&&typeof gsIsConnected==="function"&&
+       gsIsConnected()&&GS.token){
+      gsPush().then(function(){ return gsPull({force:true}); })
+        .then(function(){ if(ui.session) render(); });
+    }
+  },
+  regEditForm:function(f){
+    var r=DB.registrations.find(function(x){
+      return x.id===f.getAttribute("data-id"); });
+    if(!r) return;
+    var cls=f.cls.value, batch=f.batch.value, district=f.district.value,
+      medium=f.medium.value;
+    if(!validGradeBatchDistrictMedium(cls,batch,district,medium)){
+      toast(t("chooseGradeBatchDistrict")); return;
+    }
+    r.cls=cls; r.batch=batch; r.district=district; r.medium=medium;
+    if(f.getAttribute("data-mode")==="approve"&&r.status==="pending"){
+      approveRegistration(r); return;
+    }
+    saveDB(); closeModal(); toast(t("saved")); render();
+  },
   registerForm:function(f){
     var name=f.name.value.trim(), phone=f.phone.value.trim();
     if(!name||!phone){ ui.loginError=t("fillAll"); render(); return; }
+    if(!validGradeBatchDistrictMedium(f.cls.value,f.batch.value,
+        f.district.value,f.medium.value)){
+      ui.loginError=t("chooseGradeBatchDistrict"); ui.regMessage="";
+      render(); return;
+    }
     var dup=DB.students.some(function(st){
         return st.phone&&st.phone===phone; })||
       DB.registrations.some(function(r){
         return r.status==="pending"&&r.phone===phone; });
     if(dup){ ui.loginError=t("duplicatePhone"); ui.regMessage=""; render(); return; }
-    DB.registrations.push({id:uid(),name:name,cls:f.cls.value.trim(),
-      batch:f.batch.value.trim(),school:f.school.value.trim(),
-      district:f.district.value.trim(),city:f.city.value.trim(),
+    DB.registrations.push({id:uid(),name:name,cls:f.cls.value,
+      batch:f.batch.value,school:f.school.value.trim(),
+      district:f.district.value,medium:f.medium.value,
+      city:f.city.value.trim(),
       phone:phone,status:"pending",createdAt:Date.now()});
     saveDB();
     ui.loginError=""; ui.regMessage=t("regReceived");
@@ -7090,10 +7557,28 @@ var changes={
       lines.forEach(function(line,i){
         var cells=line.split(",").map(function(c){return c.trim().replace(/^"|"$/g,"");});
         if(i===0&&/index/i.test(cells[0])) return; /* header */
-        var index=cells[0],name=cells[1],cls=cells[2]||"",pin=cells[3]||"";
+        /* New: index,name,grade,batch,district,medium,school,city,phone,pin
+           Older 9-column and 4-column files are still accepted. */
+        var index=cells[0],name=cells[1],pin="",rec=null;
+        if(cells.length>=10){
+          pin=cells[9]||"";
+          rec={id:uid(),index:index,name:name,cls:cells[2]||"",
+            batch:cells[3]||"",district:cells[4]||"",medium:cells[5]||"",
+            school:cells[6]||"",city:cells[7]||"",phone:cells[8]||"",pin:pin};
+        }else if(cells.length===9){
+          pin=cells[8]||"";
+          rec={id:uid(),index:index,name:name,cls:cells[2]||"",
+            batch:cells[3]||"",district:cells[4]||"",medium:"",
+            school:cells[5]||"",city:cells[6]||"",phone:cells[7]||"",pin:pin};
+        }else{
+          pin=cells[3]||"";
+          rec={id:uid(),index:index,name:name,cls:cells[2]||"",batch:"",
+            district:"",medium:"",school:"",city:"",phone:"",pin:pin};
+        }
         if(!index||!name||!pin||DB.students.some(function(s){
           return s.index.toLowerCase()===index.toLowerCase(); })){ skipped++; return; }
-        DB.students.push({id:uid(),index:index,name:name,cls:cls,pin:pin}); added++;
+        canonicalizePerson(rec);
+        DB.students.push(rec); added++;
       });
       saveDB();
       toast(t("studentsImported",{n:added})+(skipped?" "+t("importSkipped",{n:skipped}):""));
@@ -7316,6 +7801,24 @@ var changes={
   progressStudent:function(el){ ui.progressStudentId=el.value; render(); },
   lbScope:function(el){ ui.lbScope=el.value; render(); },
   lbExam:function(el){ ui.lbExamId=el.value; render(); },
+  stuGrade:function(el){ ui.stuGrade=el.value; render(); },
+  stuBatch:function(el){ ui.stuBatch=el.value; render(); },
+  stuDistrict:function(el){ ui.stuDistrict=el.value; render(); },
+  stuMedium:function(el){ ui.stuMedium=el.value; render(); },
+  examMedium:function(el){ ui.examMedium=el.value; render(); },
+  targetMediumToggle:function(el){
+    var form=el.closest?el.closest("form"):null;
+    if(!form) return;
+    var all=form.querySelector('input[name="targetMediumAll"]');
+    var boxes=form.querySelectorAll('input[name="targetMedium"]');
+    if(el===all&&all.checked){
+      [].forEach.call(boxes,function(b){ b.checked=false; });
+    }else if(el!==all&&el.checked){
+      if(all) all.checked=false;
+    }else if(![].some.call(boxes,function(b){return b.checked;})){
+      if(all) all.checked=true;
+    }
+  },
   lbClass:function(el){ ui.lbClass=el.value; render(); },
   lbBatch:function(el){ ui.lbBatch=el.value; render(); },
   lbSubject:function(el){ ui.lbSubject=el.value; render(); },
@@ -7627,8 +8130,9 @@ function quizQCount(quiz){
 }
 function quizTargetedTo(quiz,stu){
   if(!stu) return false;
-  if(quiz.cls&&String(stu.cls||"").toLowerCase()!==String(quiz.cls).toLowerCase()) return false;
-  if(quiz.batch&&String(stu.batch||"").toLowerCase()!==String(quiz.batch).toLowerCase()) return false;
+  if(!mediumTargetedTo(quiz.targetMediums,stu)) return false;
+  if(quiz.cls&&!gradeMatches(quiz.cls,stu.cls)) return false;
+  if(quiz.batch&&!batchMatches(quiz.batch,stu.batch)) return false;
   return true;
 }
 function todaysQuizFor(stu){
@@ -7925,7 +8429,8 @@ function rankRowsHtml(rows,mainFn,subFn){
   var myId=ui.session&&ui.session.role==="student"?ui.session.studentId:null;
   return '<div class="rankrows">'+rows.map(function(r){
     var meta=[r.student.index,
-      [r.student.cls,r.student.batch].filter(Boolean).join(" / ")]
+      [r.student.cls?t("gradeLabel")+" "+gradeDisplay(r.student.cls):"",
+       batchDisplay(r.student.batch)].filter(Boolean).join(" / ")]
       .filter(Boolean).join(" · ");
     return '<div class="rankrow'+(myId&&r.student.id===myId?" me":"")+'">'+
       '<div class="ranknum r'+Math.min(3,r.rank)+'">'+r.rank+'</div>'+
@@ -8102,6 +8607,7 @@ function viewDailyQuizStudent(){
   }).join("");
   var board=quizBoardRows(ui.dqBoard);
   return '<main class="wrap">'+pageHead(t("dailyQuiz"),t("dailyQuizStudentSub"))+
+    profileBannerHtml(stu)+
     todayQuizCardHtml(stu)+
     '<section class="card"><div class="card-head"><h2>'+esc(t("streak"))+'</h2>'+
       '<span class="streak-flame">'+icon("flame")+
@@ -8363,7 +8869,9 @@ function viewQuizResult(){
 }
 /* ---- daily quiz: admin manager ---- */
 function quizTargetLabel(quiz){
-  var parts=[quiz.cls,quiz.batch].filter(Boolean);
+  var parts=[quiz.cls,quiz.batch].filter(Boolean).concat(
+    cleanTargetMediums(quiz.targetMediums).map(function(m){
+      return mediumLabel(m); }));
   return parts.length?parts.join(" / "):t("targetAll");
 }
 function quizAttemptStats(quiz){
@@ -8509,6 +9017,7 @@ function viewDailyQuizForm(){
       '<option value="published"'+(((ui.dqWantedQuizId===quiz.id?ui.dqWantedStatus:quiz.status)==="published")?" selected":"")+'>'+
         esc(t("published"))+'</option></select></label>'+
     '</div><p class="hint">'+esc(t("quizTargetHint"))+'</p>'+
+    targetMediumPicker(quiz.targetMediums)+
     '<div class="rowactions" style="margin-top:10px">'+
       '<button type="submit" class="btn primary">'+esc(t("save"))+'</button>'+
       '<button type="button" class="btn" data-action="duplicateQuizNext" data-id="'+quiz.id+'">'+
@@ -8667,9 +9176,15 @@ function viewSeasons(){
 /* ---- v4 handlers (delegated, no inline handlers) ---- */
 function quizDuplicateExists(quiz){
   return (DB.dailyQuizzes||[]).some(function(other){
-    return other.id!==quiz.id&&other.date===quiz.date&&
-      String(other.cls||"").toLowerCase()===String(quiz.cls||"").toLowerCase()&&
-      String(other.batch||"").toLowerCase()===String(quiz.batch||"").toLowerCase();
+    if(other.id===quiz.id||other.date!==quiz.date) return false;
+    if(String(other.cls||"").toLowerCase()!==
+       String(quiz.cls||"").toLowerCase()) return false;
+    if(String(other.batch||"").toLowerCase()!==
+       String(quiz.batch||"").toLowerCase()) return false;
+    var a=cleanTargetMediums(other.targetMediums);
+    var b=cleanTargetMediums(quiz.targetMediums);
+    if(!a.length||!b.length) return true;
+    return a.some(function(m){return b.indexOf(m)>-1;});
   });
 }
 
@@ -8683,6 +9198,7 @@ function persistQuizFormFields(){
   var data={title:f.title.value.trim()||quiz.title,
     subject:f.subject.value.trim(),date:f.date.value||quiz.date,
     cls:f.cls.value.trim(),batch:f.batch.value.trim(),
+    targetMediums:readTargetMediums(f),
     minutes:Math.min(120,Math.max(1,+f.minutes.value||5)),
     pointsPerCorrect:Math.max(0,+f.pointsPerCorrect.value||0),
     status:wanted};
@@ -8698,7 +9214,8 @@ Object.assign(actions,{
     var season=activeSeason();
     var rules=Object.assign(defaultRules(),(season&&season.rules)||{});
     var quiz={id:uid(),date:isoDay(0),title:t("dailyQuiz"),subject:"",
-      cls:"",batch:"",minutes:5,pointsPerCorrect:rules.quizPointsPerCorrect,
+      cls:"",batch:"",targetMediums:[],minutes:5,
+      pointsPerCorrect:rules.quizPointsPerCorrect,
       status:"draft",questions:[],createdAt:Date.now()};
     DB.dailyQuizzes.push(quiz); saveDB(true);
     go("dailyQuizForm",{quizId:quiz.id});
@@ -8793,6 +9310,9 @@ Object.assign(actions,{
   },
   startDailyQuiz:function(el){
     var quiz=quizById(el.getAttribute("data-id")); if(!quiz) return;
+    var stu0=studentById(ui.session.studentId);
+    if(!profileComplete(stu0)){ go("completeProfileForm"); return; }
+    if(!quizTargetedTo(quiz,stu0)){ toast(t("notForYourMedium")); return; }
     if(!(quiz.questions&&quiz.questions.length)&&quizQCount(quiz)&&
        typeof gsEnsureQuizQuestions==="function"&&gsIsConnected()&&GS.token){
       showBusy("loading");
@@ -8903,6 +9423,7 @@ Object.assign(forms,{
     if(!title||!date){ ui.formError=t("fillAll"); render(); return; }
     var data={title:title,subject:f.subject.value.trim(),date:date,
       cls:f.cls.value.trim(),batch:f.batch.value.trim(),
+      targetMediums:readTargetMediums(f),
       minutes:Math.min(120,Math.max(1,+f.minutes.value||5)),
       pointsPerCorrect:Math.max(0,+f.pointsPerCorrect.value||0),
       status:f.status.value};
@@ -9702,7 +10223,11 @@ function gsPush(options){
   if(GS.role==="student"){
     /* Students send only their own records; the server merges them into
        the canonical state and recalculates points/badges. */
+    var meRec=(DB.students||[]).find(function(r){
+      return r.id===GS.studentId; });
     outgoing={
+      profile:meRec?{cls:meRec.cls||"",batch:meRec.batch||"",
+        district:meRec.district||"",medium:meRec.medium||""}:null,
       submissions:(DB.submissions||[]).filter(function(r){
         return r.studentId===GS.studentId; }),
       quizAttempts:(DB.quizAttempts||[]).filter(function(r){
@@ -9900,7 +10425,8 @@ function gsAfterLogin(res,role,studentId){
   ui.session=role==="admin"?{role:"admin"}:
     {role:"student",studentId:studentId};
   ui.loginError="";
-  go(role==="admin"?"dashboard":"studentHome");
+  go(role==="admin"?"dashboard":
+    studentLandingView(studentById(studentId)));
   if(!GS.dataPending&&GS.pending) gsPush();
   if(GS.dataPending){
     /* Home is already visible; scoped home data fills in behind it.
@@ -9912,7 +10438,8 @@ function gsAfterLogin(res,role,studentId){
       GS.dataPending=false;
       GS.stale=!ok;
       if(ok&&GS.pending) gsPush();
-      if(ui.session&&["takeExam","quizTake"].indexOf(ui.view)<0) render();
+      if(ui.session&&["takeExam","quizTake","completeProfileForm"]
+          .indexOf(ui.view)<0) render();
     });
   }
 }
@@ -10514,12 +11041,18 @@ Object.assign(inputs,{
       });
       return;
     }
-    var payload={name:f.name.value.trim(),cls:f.cls.value.trim(),
-      batch:f.batch.value.trim(),school:f.school.value.trim(),
-      district:f.district.value.trim(),city:f.city.value.trim(),
+    var payload={name:f.name.value.trim(),cls:f.cls.value,
+      batch:f.batch.value,school:f.school.value.trim(),
+      district:f.district.value,medium:f.medium.value,
+      city:f.city.value.trim(),
       phone:f.phone.value.trim()};
     if(!payload.name||!payload.phone){
       ui.loginError=t("fillAll"); render(); return;
+    }
+    if(!validGradeBatchDistrictMedium(payload.cls,payload.batch,
+        payload.district,payload.medium)){
+      ui.loginError=t("chooseGradeBatchDistrict"); ui.regMessage="";
+      render(); return;
     }
     gsSetStatus("syncing","");
     showBusy("submitting");
